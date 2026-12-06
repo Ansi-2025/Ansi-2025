@@ -653,6 +653,38 @@ function StartMusicWidget({
                   ))}
                 </div>
 
+                <div className="space-y-3">
+                  <h4 className="font-display text-xl font-semibold text-[#1f1a24]">
+                    Combinações de ritmos
+                  </h4>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {COMBINACOES_ESTILO.map((combinacao) => (
+                      <button
+                        key={combinacao}
+                        type="button"
+                        aria-pressed={form.genero_musical === combinacao}
+                        onClick={() =>
+                          setForm({
+                            ...form,
+                            genero_musical: combinacao,
+                            outro_genero: "",
+                          })
+                        }
+                        className={`rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-all ${
+                          form.genero_musical === combinacao
+                            ? "border-[#8d69d8] bg-[#efe7ff] text-[#3a2d53]"
+                            : "border-[#d6c4f4] bg-[#f9f6fb] text-[#4c425b] hover:border-[#a98ae9]"
+                        }`}
+                      >
+                        {combinacao}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-sm text-[#5a5166]">
+                    Você pode remixar ritmos e instrumentos. Para criar uma combinação diferente, escolha “Outro” e descreva seu estilo.
+                  </p>
+                </div>
+
                 {form.genero_musical === "Outro" && (
                   <label className="block">
                     <span className="mb-2 block text-sm font-medium text-sky-100">
@@ -1566,6 +1598,14 @@ function OfferSection() {
 
 /* ---------------- Order Form (multi-step) ---------------- */
 const TIPOS_MUSICA = ["Romântica", "Acústica", "Pop", "Sertanejo", "Forró", "Infantil", "Outro"];
+const COMBINACOES_ESTILO = [
+  "Trap + Hip-Hop + Violino",
+  "Piano + Sertanejo + Eletrônica",
+  "Pagode + Pop + R&B",
+  "MPB + Violão + Piano",
+  "Rock + Violino + Piano",
+  "Funk + Gospel + Eletrônica",
+];
 
 const OUTRO_GENEROS = [
   "Eletrônica / EDM",
