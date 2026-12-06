@@ -651,7 +651,7 @@ function TrackingPage() {
         src={BACKGROUND_IMAGE_URL}
         alt=""
         aria-hidden="true"
-        className="pedirmusica-background absolute inset-0 -z-10 h-full w-full"
+        className="pedirmusica-background fixed inset-x-0 top-0 -z-10 h-svh w-full"
       />
       <header className="relative z-10 mx-auto w-[94%] max-w-3xl rounded-b-2xl border-x border-b border-[#d4a25d]/40 bg-transparent [text-shadow:0_1px_2px_rgba(255,255,255,0.95),0_0_5px_rgba(255,255,255,0.8)]">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-4 md:px-8">
