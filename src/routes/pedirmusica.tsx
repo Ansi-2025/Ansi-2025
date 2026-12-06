@@ -403,13 +403,17 @@ function RequestMusicPage() {
                 </p>
               )}
               {trackedOrders.length > 0 && (
-                <div
-                  aria-live="polite"
-                  className="mt-3 max-h-[18svh] space-y-2 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                >
-                  {trackedOrders.map((order) => (
-                    <OrderStatusSummary key={order.id} order={order} />
-                  ))}
+                <div className="mt-3">
+                  <p className="mb-2 text-center text-[10px] text-[#666055]" aria-live="polite">
+                    {trackedOrders.length === 1
+                      ? "Encontramos 1 pedido."
+                      : `Encontramos ${trackedOrders.length} pedidos. Deslize para ver todos.`}
+                  </p>
+                  <div className="max-h-[35svh] space-y-2 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+                    {trackedOrders.map((order) => (
+                      <OrderStatusSummary key={order.id} order={order} />
+                    ))}
+                  </div>
                 </div>
               )}
               {hasSearchedOrders && trackedOrders.length === 0 && (
@@ -904,6 +908,7 @@ function RequestMusicPage() {
 }
 
 function OrderStatusSummary({ order }: { order: TrackedOrder }) {
+  const [failedAudioUrls, setFailedAudioUrls] = useState<string[]>([]);
   const audioLinks = [
     { label: "Ouvir prévia", url: order.url_previa },
     { label: "Ouvir segunda prévia", url: order.url_previa_segunda_versao },
@@ -933,9 +938,24 @@ function OrderStatusSummary({ order }: { order: TrackedOrder }) {
             preload="none"
             src={audio.url}
             className="w-full"
+            onError={() =>
+              setFailedAudioUrls((current) =>
+                current.includes(audio.url) ? current : [...current, audio.url],
+              )
+            }
           />
+          {failedAudioUrls.includes(audio.url) && (
+            <p role="alert" className="mt-1 text-[10px] text-red-700">
+              Não foi possível carregar este áudio. Tente novamente ou entre em contato conosco.
+            </p>
+          )}
         </div>
       ))}
+      {audioLinks.length === 0 && ["musica_pronta", "entregue"].includes(order.status) && (
+        <p role="status" className="mt-2 text-[10px] text-[#795b30]">
+          Este pedido ainda não tem um áudio disponível para reprodução.
+        </p>
+      )}
       {order.status === "pagamento" && order.stripe_checkout_url && (
         <a
           href={order.stripe_checkout_url}

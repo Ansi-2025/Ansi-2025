@@ -474,7 +474,43 @@ export const getOrdersByPhone = createServerFn({ method: "POST" })
     });
 
     if (error) throw new Error(error.message);
-    return orders ?? [];
+    if (!orders?.length) return [];
+
+    const audioFields = [
+      "url_previa",
+      "url_previa_segunda_versao",
+      "url_musica",
+      "url_musica_segunda_versao",
+    ] as const;
+    const rpcIncludesAudioFields = orders.every((order) =>
+      audioFields.every((field) => Object.prototype.hasOwnProperty.call(order, field)),
+    );
+
+    if (rpcIncludesAudioFields) return orders;
+
+    const { data: audioRows, error: audioError } = await supabaseAdmin
+      .from("pedidos")
+      .select("id, url_previa, url_previa_segunda_versao, url_musica, url_musica_segunda_versao")
+      .in(
+        "id",
+        orders.map((order) => order.id),
+      );
+
+    if (audioError) throw new Error(audioError.message);
+
+    const audioByOrderId = new Map((audioRows ?? []).map((row) => [row.id, row]));
+    return orders.map((order) => {
+      const audio = audioByOrderId.get(order.id);
+      return {
+        ...order,
+        url_previa: audio?.url_previa ?? order.url_previa ?? null,
+        url_previa_segunda_versao:
+          audio?.url_previa_segunda_versao ?? order.url_previa_segunda_versao ?? null,
+        url_musica: audio?.url_musica ?? order.url_musica ?? null,
+        url_musica_segunda_versao:
+          audio?.url_musica_segunda_versao ?? order.url_musica_segunda_versao ?? null,
+      };
+    });
   });
 
 export const getOrderStatusHistory = createServerFn({ method: "POST" })
