@@ -46,18 +46,11 @@ export async function getOrderPriceBase(order: Parameters<typeof getOrderBasePri
   return getOrderBasePriceCents(stripeClient, order);
 }
 
-function getSuccessUrl(orderId: string) {
+function getReturnUrl(orderId: string) {
   if (!STRIPE_APP_URL) {
     throw new Error("STRIPE_APP_URL não configurado.");
   }
   return `${STRIPE_APP_URL}/acompanhar?id=${encodeURIComponent(orderId)}&token=${generateOrderAccessToken(orderId)}&session_id={CHECKOUT_SESSION_ID}`;
-}
-
-function getCancelUrl(orderId: string) {
-  if (!STRIPE_APP_URL) {
-    throw new Error("STRIPE_APP_URL não configurado.");
-  }
-  return `${STRIPE_APP_URL}/acompanhar?id=${encodeURIComponent(orderId)}&token=${generateOrderAccessToken(orderId)}`;
 }
 
 export async function criarCheckoutStripe(
@@ -103,7 +96,7 @@ export async function criarCheckoutStripe(
 
   const totalAmount = getMusicPriceCents(secondVersion, await getOrderBasePriceCents(stripeClient, pedido));
 
-  if (pedido.status === "pagamento" && pedido.stripe_checkout_url && pedido.stripe_session_id?.startsWith("cs_")) {
+  if (pedido.status === "pagamento" && pedido.stripe_session_id?.startsWith("cs_")) {
     const existing = await stripeClient.checkout.sessions.retrieve(pedido.stripe_session_id);
     if (existing.payment_status === "paid") {
       throw new Error("Este checkout já foi pago. Aguarde a confirmação do pagamento.");
@@ -118,14 +111,16 @@ export async function criarCheckoutStripe(
     }
     if (existing.status === "open") {
       if (
+        existing.ui_mode === "embedded_page" &&
         existing.amount_total === totalAmount &&
         (existing.metadata?.segunda_versao === "true") === secondVersion &&
         existing.metadata?.checkout_payment_method === paymentMethod &&
         existing.payment_method_types.length === 1 &&
-        existing.payment_method_types[0] === paymentMethod
+        existing.payment_method_types[0] === paymentMethod &&
+        existing.client_secret
       ) {
         return {
-          checkoutUrl: pedido.stripe_checkout_url,
+          clientSecret: existing.client_secret,
           sessionId: pedido.stripe_session_id,
           status: pedido.status,
         };
@@ -137,6 +132,7 @@ export async function criarCheckoutStripe(
 
   const session = await stripeClient.checkout.sessions.create({
     payment_method_types: [paymentMethod],
+    ui_mode: "embedded_page",
     mode: "payment",
     line_items: [
       {
@@ -157,17 +153,17 @@ export async function criarCheckoutStripe(
       segunda_versao: String(secondVersion),
       checkout_payment_method: paymentMethod,
     },
-    success_url: getSuccessUrl(pedidoId),
-    cancel_url: getCancelUrl(pedidoId),
+    return_url: getReturnUrl(pedidoId),
+    redirect_on_completion: "if_required",
     locale: "pt-BR",
   });
 
-  const checkoutUrl = session.url;
+  const clientSecret = session.client_secret;
   const sessionId = session.id;
   const paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
 
-  if (!checkoutUrl) {
-    throw new Error("Resposta inválida do Stripe: checkout URL ausente.");
+  if (!clientSecret) {
+    throw new Error("Resposta inválida do Stripe: segredo do checkout incorporado ausente.");
   }
 
   const agora = new Date().toISOString();
@@ -175,7 +171,7 @@ export async function criarCheckoutStripe(
   const { data: updatedPedido, error: updateError } = await supabaseAdmin
     .from("pedidos")
     .update({
-      stripe_checkout_url: checkoutUrl,
+      stripe_checkout_url: session.url,
       stripe_session_id: sessionId,
       stripe_payment_intent_id: paymentIntentId,
       stripe_payment_status: session.payment_status ?? "open",
@@ -222,7 +218,7 @@ export async function criarCheckoutStripe(
   );
 
   return {
-    checkoutUrl,
+    clientSecret,
     sessionId,
     status: updatedPedido.status,
   };

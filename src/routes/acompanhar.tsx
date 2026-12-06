@@ -1,10 +1,10 @@
 import { createFileRoute, useSearch } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Loader2, Search, Music, Sparkles, ArrowRight, Copy, Check, Clock, Download, ShieldCheck, Headphones, MessageCircle, CreditCard, QrCode } from "lucide-react";
-import { Elements, CardNumberElement, CardExpiryElement, CardCvcElement, useStripe, useElements } from "@stripe/react-stripe-js";
+import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
-import { approveLyric, createStripeCheckout, createStripePaymentIntent, getOrderStatus, getOrderStatusHistory, requestLyricRevision, STATUS_FLOW, STATUS_LABELS, updateCheckoutCustomerInfo, type PedidoStatus } from "@/lib/order.functions";
+import { approveLyric, createStripeCheckout, getOrderStatus, getOrderStatusHistory, requestLyricRevision, STATUS_FLOW, STATUS_LABELS, type PedidoStatus } from "@/lib/order.functions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { z } from "zod";
 import { formatPrice, getMusicPriceCents, SECOND_VERSION_PRICE_CENTS } from "@/lib/pricing";
@@ -400,7 +400,6 @@ function TrackingPage() {
   const fetchStatus = useServerFn(getOrderStatus);
   const fetchHistory = useServerFn(getOrderStatusHistory);
   const createCheckout = useServerFn(createStripeCheckout);
-  const updateCustomerInfo = useServerFn(updateCheckoutCustomerInfo);
   const approveLyricFn = useServerFn(approveLyric);
   const requestRevisionFn = useServerFn(requestLyricRevision);
   const [trackingLink, setTrackingLink] = useState("");
@@ -409,11 +408,8 @@ function TrackingPage() {
   const [history, setHistory] = useState<Array<any>>([]);
   const [loading, setLoading] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState<CheckoutMethod | null>(null);
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
-  const [paymentError, setPaymentError] = useState("");
-  const [paymentIntentClientSecret, setPaymentIntentClientSecret] = useState<string | null>(null);
-  const [checkoutCustomer, setCheckoutCustomer] = useState({ email: "", phone: "", cpf: "11287911960" });
+  const [embeddedCheckoutClientSecret, setEmbeddedCheckoutClientSecret] = useState<string | null>(null);
   const [secondVersionSelected, setSecondVersionSelected] = useState(false);
   const [checkoutDialogOpen, setCheckoutDialogOpen] = useState(false);
   const [approvalLoading, setApprovalLoading] = useState(false);
@@ -500,6 +496,12 @@ function TrackingPage() {
     }
   }, [order?.id, search]);
 
+  const handleEmbeddedCheckoutComplete = useCallback(() => {
+    void refreshOrder();
+    setCheckoutDialogOpen(false);
+    setEmbeddedCheckoutClientSecret(null);
+  }, [refreshOrder]);
+
   useEffect(() => {
     if (!order?.id) {
       setAutoRefreshMessageIndex(0);
@@ -517,8 +519,7 @@ function TrackingPage() {
   const openStripeCheckout = async (withSecondVersion: boolean, paymentMethod: CheckoutMethod) => {
     if (!order) return;
     setCheckoutError("");
-    setPaymentError("");
-    setPaymentIntentClientSecret(null);
+    setEmbeddedCheckoutClientSecret(null);
 
     setCheckoutLoading(paymentMethod);
     try {
@@ -531,11 +532,12 @@ function TrackingPage() {
         },
       });
 
-      if (!result.checkoutUrl) {
-        throw new Error("Não foi possível abrir o checkout do Stripe.");
+      if (!result.clientSecret) {
+        throw new Error("Não foi possível preparar o checkout seguro da Stripe.");
       }
 
-      window.location.href = result.checkoutUrl;
+      setEmbeddedCheckoutClientSecret(result.clientSecret);
+      setCheckoutDialogOpen(true);
     } catch (error) {
       setCheckoutError(error instanceof Error ? error.message : "Erro ao criar pagamento Stripe.");
     } finally {
@@ -550,59 +552,10 @@ function TrackingPage() {
   }, [order?.status]);
 
   useEffect(() => {
-    if (!order) return;
-    setSecondVersionSelected(Boolean(order.segunda_versao));
-    setCheckoutCustomer({
-      email: order.email_cliente ?? "",
-      phone: order.telefone_cliente ?? "",
-      cpf: order.cpf_cliente ?? "11287911960",
-    });
-  }, [order?.id, order?.email_cliente, order?.telefone_cliente, order?.cpf_cliente, order?.segunda_versao]);
-
-  const saveCheckoutCustomerInfo = useCallback(async () => {
-    if (!order) return;
-
-    const email = checkoutCustomer.email.trim();
-    const phone = checkoutCustomer.phone.trim();
-    const cpf = checkoutCustomer.cpf.replace(/\D/g, "");
-
-    if (!phone || !cpf) {
-      setCheckoutError("Preencha WhatsApp e CPF antes de concluir o pagamento.");
-      return false;
+    if (order) {
+      setSecondVersionSelected(Boolean(order.segunda_versao));
     }
-
-    const normalizedPhone = phone.replace(/\D/g, "");
-    const normalizedCpf = cpf.replace(/\D/g, "");
-
-    if (normalizedPhone.length < 10 || normalizedCpf.length < 11) {
-      setCheckoutError("WhatsApp e CPF precisam estar completos para continuar.");
-      return false;
-    }
-
-    try {
-      await updateCustomerInfo({
-        data: {
-          id: order.id,
-          token: orderToken || initialToken || undefined,
-          email_cliente: email || null,
-          telefone_cliente: normalizedPhone,
-          cpf_cliente: normalizedCpf,
-        },
-      });
-
-      setOrder((current) => current ? {
-        ...current,
-        email_cliente: email || null,
-        telefone_cliente: normalizedPhone,
-        cpf_cliente: normalizedCpf,
-      } : current);
-
-      return true;
-    } catch (error) {
-      setCheckoutError(error instanceof Error ? error.message : "Não foi possível salvar os dados do cliente.");
-      return false;
-    }
-  }, [checkoutCustomer, order, updateCustomerInfo]);
+  }, [order?.id, order?.segunda_versao]);
 
   const handleApproveLyric = async () => {
     if (!order) return;
@@ -706,12 +659,8 @@ function TrackingPage() {
             history={history}
             checkoutError={checkoutError}
             checkoutLoading={checkoutLoading}
-            paymentError={paymentError}
-            paymentIntentClientSecret={paymentIntentClientSecret}
-            paymentProcessing={paymentProcessing}
-            setPaymentProcessing={setPaymentProcessing}
-            setPaymentError={setPaymentError}
-            setPaymentIntentClientSecret={setPaymentIntentClientSecret}
+            embeddedCheckoutClientSecret={embeddedCheckoutClientSecret}
+            onCheckoutComplete={handleEmbeddedCheckoutComplete}
             refreshOrder={refreshOrder}
             approvalLoading={approvalLoading}
             approvalError={approvalError}
@@ -721,13 +670,14 @@ function TrackingPage() {
             handleRequestRevision={handleRequestRevision}
             openStripeCheckout={openStripeCheckout}
             checkoutDialogOpen={checkoutDialogOpen}
-            setCheckoutDialogOpen={setCheckoutDialogOpen}
+            setCheckoutDialogOpen={(open) => {
+              setCheckoutDialogOpen(open);
+              if (!open) setEmbeddedCheckoutClientSecret(null);
+            }}
             selectedStatus={selectedStatus}
             onSelectStatus={setSelectedStatus}
             historyOpen={historyOpen}
             setHistoryOpen={setHistoryOpen}
-            checkoutCustomer={checkoutCustomer}
-            setCheckoutCustomer={setCheckoutCustomer}
             key={order.id + order.status}
           />
         )}
@@ -735,7 +685,6 @@ function TrackingPage() {
     </div>
   );
 }
-
 function Timeline({
   order,
   history,
@@ -748,52 +697,46 @@ function Timeline({
   handleApproveLyric,
   handleRequestRevision,
   openStripeCheckout,
+  embeddedCheckoutClientSecret,
+  onCheckoutComplete,
   checkoutDialogOpen,
   setCheckoutDialogOpen,
-  paymentError,
-  paymentIntentClientSecret,
-  paymentProcessing,
-  setPaymentProcessing,
-  setPaymentError,
-  setPaymentIntentClientSecret,
   refreshOrder,
   selectedStatus,
   onSelectStatus,
   historyOpen,
   setHistoryOpen,
-  checkoutCustomer,
-  setCheckoutCustomer,
 }: {
   order: Order;
   history: Array<any>;
   checkoutError: string;
   checkoutLoading: CheckoutMethod | null;
+  embeddedCheckoutClientSecret: string | null;
+  onCheckoutComplete: () => void;
   approvalLoading: boolean;
   approvalError: string;
   secondVersionSelected: boolean;
   setSecondVersionSelected: Dispatch<SetStateAction<boolean>>;
   handleApproveLyric: () => Promise<void>;
   handleRequestRevision: (feedback?: string) => Promise<void>;
-  openStripeCheckout: (withSecondVersion?: boolean) => Promise<void>;
+  openStripeCheckout: (withSecondVersion: boolean, paymentMethod: CheckoutMethod) => Promise<void>;
   checkoutDialogOpen: boolean;
   setCheckoutDialogOpen: Dispatch<SetStateAction<boolean>>;
-  paymentError: string;
-  paymentIntentClientSecret: string | null;
-  paymentProcessing: boolean;
-  setPaymentProcessing: Dispatch<SetStateAction<boolean>>;
-  setPaymentError: Dispatch<SetStateAction<string>>;
-  setPaymentIntentClientSecret: Dispatch<SetStateAction<string | null>>;
   refreshOrder: () => Promise<void>;
   selectedStatus: PedidoStatus | null;
   onSelectStatus: Dispatch<SetStateAction<PedidoStatus | null>>;
   historyOpen: boolean;
   setHistoryOpen: Dispatch<SetStateAction<boolean>>;
-  checkoutCustomer: { email: string; phone: string; cpf: string };
-  setCheckoutCustomer: Dispatch<SetStateAction<{ email: string; phone: string; cpf: string }>>;
 }) {
   const [revisionFeedback, setRevisionFeedback] = useState("");
   const totalCents = getMusicPriceCents(secondVersionSelected, order.basePriceCents);
-  const totalPedido = totalCents / 100;
+  const embeddedCheckoutOptions = useMemo(
+    () => ({
+      clientSecret: embeddedCheckoutClientSecret,
+      onComplete: onCheckoutComplete,
+    }),
+    [embeddedCheckoutClientSecret, onCheckoutComplete],
+  );
   const stripePaymentStatus = (order.stripe_payment_status ?? "").toLowerCase();
   const isStripeProcessing = order.status === "pagamento" && Boolean(stripePaymentStatus) && !["paid", "succeeded", "complete"].includes(stripePaymentStatus);
   const effectiveStatus = order.status === "pagamento" && ["paid", "succeeded", "complete"].includes(stripePaymentStatus)
@@ -1268,81 +1211,26 @@ function Timeline({
       </p>
 
       <Dialog open={checkoutDialogOpen} onOpenChange={setCheckoutDialogOpen}>
-        <DialogContent className="max-w-xl border border-white/10 bg-[#0f141b] text-zinc-100">
+        <DialogContent className="max-h-[92vh] w-[calc(100vw-1rem)] max-w-5xl overflow-y-auto border border-[#d4c7b0] bg-white p-3 text-slate-900 sm:p-5">
           <DialogHeader>
-            <DialogTitle className="text-[#f8f5f2]">Finalize seu pagamento com segurança</DialogTitle>
-            <DialogDescription className="text-zinc-300">
-              Seu pedido está quase pronto. Complete os dados abaixo e finalize o pagamento com total segurança, sem sair da página.
+            <DialogTitle className="text-[#28352d]">Finalize seu pagamento com segurança</DialogTitle>
+            <DialogDescription className="text-[#666055]">
+              O checkout seguro da Stripe será exibido aqui, sem sair do acompanhamento do pedido.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 pt-4">
-            <div className="rounded-[28px] border border-border bg-white p-4 shadow-[0_30px_60px_rgba(0,0,0,0.08)]">
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Total</span>
-                <span className="text-4xl font-black tracking-[-0.04em] text-[#1f9d5a]">R$ {totalPedido.toFixed(2).replace(".", ",")}</span>
-              </div>
-
-              <div className="mt-4 rounded-[28px] border-[3px] border-[#d2a410] bg-[#f9d34d] p-5 shadow-[0_14px_28px_rgba(245,186,39,0.22)]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!secondVersionSelected) void playGuidance("secondVersion");
-                    setSecondVersionSelected((prev) => !prev);
-                  }}
-                  className={`flex w-full items-center justify-between rounded-[20px] border px-5 py-5 text-left text-[1.08rem] font-black transition ${secondVersionSelected ? "border-[#8a0d18] bg-[#d7232d] text-white shadow-[0_10px_20px_rgba(215,35,45,0.28)]" : "border-[#b98c00] bg-[#f7d655] text-[#1a1400] hover:bg-[#f6d15a]"}`}
-                >
-                  <span className="flex items-center gap-2"><span aria-hidden>⭐</span> QUERO UMA 2ª VERSÃO</span>
-                  <span>+{formatPrice(SECOND_VERSION_PRICE_CENTS)}</span>
-                </button>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#6b4d00]">Pode ser outro estilo, emoção ou interpretação.</p>
-                <p className="mt-4 text-[0.97rem] font-medium leading-relaxed text-[#1a1400]">
-                  A nova versão mantém a sua história base, mas com um estilo diferente, letra reimaginada e nova interpretação musical.
-                </p>
-
-                <div className="mt-4 rounded-[18px] border border-[#d5a221] bg-[#fef4c8] p-3 text-[#1a1400] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">
-                  <p className="text-[0.78rem] font-bold uppercase tracking-[0.12em] text-[#6b4d00]">Depoimento</p>
-                  <p className="mt-2 text-[0.98rem] font-semibold leading-relaxed italic">
-                    “Vale muito a pena. A segunda versão ficou com uma energia totalmente diferente e ficou incrível.”
-                  </p>
-                  <p className="mt-2 text-[0.8rem] font-bold text-[#6b4d00]">— Cliente Canção de Fé</p>
-                </div>
-              </div>
-
-            </div>
-
-            <div className="rounded-[32px] border border-border bg-[var(--sky-blue)]/10 p-6 shadow-sm">
-              <p className="mt-5 text-sm font-semibold text-[var(--sky-blue)]">Pagamento seguro</p>
-              <p className="mt-2 text-sm text-slate-700">Sua compra será processada com segurança e você ficará em uma experiência premium, sem sair do acompanhamento.</p>
-              {paymentError && <p className="mt-3 text-sm text-destructive">{paymentError}</p>}
-              <div className="mt-4">
-                {paymentIntentClientSecret && stripePromise ? (
-                  <Elements stripe={stripePromise} options={{ clientSecret: paymentIntentClientSecret }}>
-                    <StripeCardPaymentForm
-                      order={order}
-                      clientSecret={paymentIntentClientSecret}
-                      amount={totalPedido}
-                      processing={paymentProcessing}
-                      onProcessingChange={setPaymentProcessing}
-                      onError={setPaymentError}
-                      onSuccess={async () => {
-                        await refreshOrder();
-                        setTimeout(() => {
-                          setCheckoutDialogOpen(false);
-                          setPaymentIntentClientSecret(null);
-                        }, 2200);
-                      }}
-                      customerEmail={checkoutCustomer.email}
-                      customerPhone={checkoutCustomer.phone}
-                    />
-                  </Elements>
-                ) : (
-                  <p className="text-sm text-slate-700">
-                    {stripePublishableKey ? "Preparando o checkout na página..." : "Stripe não configurado. Adicione a variável VITE_STRIPE_PUBLISHABLE_KEY."}
-                  </p>
-                )}
-              </div>
-            </div>
+          <div className="min-h-[560px] overflow-hidden rounded-xl border border-slate-200 bg-white">
+            {embeddedCheckoutClientSecret && stripePromise ? (
+              <EmbeddedCheckoutProvider stripe={stripePromise} options={embeddedCheckoutOptions}>
+                <EmbeddedCheckout />
+              </EmbeddedCheckoutProvider>
+            ) : (
+              <p role="alert" className="p-5 text-sm text-red-700">
+                {stripePublishableKey
+                  ? "O checkout ainda está sendo preparado."
+                  : "Stripe não configurado. Adicione VITE_STRIPE_PUBLISHABLE_KEY."}
+              </p>
+            )}
           </div>
         </DialogContent>
       </Dialog>
@@ -1411,179 +1299,5 @@ function CopyOrderMessageButton({ order, totalValue }: { order: Pick<Order, "id"
         </>
       )}
     </button>
-  );
-}
-
-function StripeCardPaymentForm({
-  order,
-  clientSecret,
-  amount,
-  processing,
-  onProcessingChange,
-  onError,
-  onSuccess,
-  customerEmail,
-  customerPhone,
-}: {
-  order: Order;
-  clientSecret: string;
-  amount: number;
-  processing: boolean;
-  onProcessingChange: (processing: boolean) => void;
-  onError: (message: string) => void;
-  onSuccess: () => Promise<void>;
-  customerEmail?: string;
-  customerPhone?: string;
-}) {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [paymentType, setPaymentType] = useState<"credit" | "debit">("credit");
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!stripe || !elements) {
-      onError("Stripe não está pronto ainda. Verifique se a chave pública está configurada corretamente.");
-      return;
-    }
-
-    const cardNumber = elements.getElement(CardNumberElement);
-    const cardExpiry = elements.getElement(CardExpiryElement);
-    const cardCvc = elements.getElement(CardCvcElement);
-
-    if (!cardNumber || !cardExpiry || !cardCvc) {
-      onError("Não foi possível localizar os campos do cartão.");
-      return;
-    }
-
-    onError("");
-    onProcessingChange(true);
-
-    try {
-      const { paymentMethod, error: paymentMethodError } = await stripe.createPaymentMethod({
-        type: "card",
-        card: cardNumber,
-        billing_details: {
-          name: order.nome_cliente,
-          email: customerEmail || order.email_cliente || undefined,
-          phone: customerPhone || order.telefone_cliente || undefined,
-        },
-      });
-
-      if (paymentMethodError || !paymentMethod) {
-        onError(paymentMethodError?.message ?? "Erro ao criar o método de pagamento.");
-        return;
-      }
-
-      const result = await stripe.confirmCardPayment(clientSecret, {
-        payment_method: paymentMethod.id,
-      });
-
-      if (result.error) {
-        onError(result.error.message ?? "Erro ao processar o pagamento.");
-        return;
-      }
-
-      const paymentIntent = result.paymentIntent;
-      if (!paymentIntent || paymentIntent.status !== "succeeded") {
-        onError("O pagamento não foi concluído. Tente novamente.");
-        return;
-      }
-
-      await onSuccess();
-    } finally {
-      onProcessingChange(false);
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="rounded-2xl border border-border bg-white p-4">
-        <label className="block text-sm font-semibold text-slate-900">Dados do cartão</label>
-
-        <div className="mt-3 flex gap-2 rounded-2xl border border-border bg-background p-2">
-          <button
-            type="button"
-            onClick={() => setPaymentType("credit")}
-            className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ${paymentType === "credit" ? "bg-[var(--gold)] text-primary" : "bg-transparent text-slate-600"}`}
-          >
-            Crédito
-          </button>
-          <button
-            type="button"
-            onClick={() => setPaymentType("debit")}
-            className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ${paymentType === "debit" ? "bg-[var(--gold)] text-primary" : "bg-transparent text-slate-600"}`}
-          >
-            Débito
-          </button>
-        </div>
-
-        <p className="mt-3 text-xs text-slate-600">
-          {paymentType === "credit" ? "Pagamento com cartão de crédito." : "Pagamento com cartão de débito."}
-        </p>
-
-        <div className="mt-4 space-y-4 rounded-2xl border border-border bg-background p-4">
-          <div>
-            <label className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-slate-500">Número do cartão</label>
-            <div className="rounded-xl border border-border bg-white px-3 py-3">
-              <CardNumberElement options={{
-                style: {
-                  base: {
-                    fontSize: "16px",
-                    color: "#0f172a",
-                    fontFamily: "Inter, sans-serif",
-                    "::placeholder": { color: "#94a3b8" },
-                  },
-                  invalid: { color: "#f43f5e" },
-                },
-              }} />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-slate-500">Vencimento</label>
-              <div className="rounded-xl border border-border bg-white px-3 py-3">
-                <CardExpiryElement options={{
-                  style: {
-                    base: {
-                      fontSize: "16px",
-                      color: "#0f172a",
-                      fontFamily: "Inter, sans-serif",
-                      "::placeholder": { color: "#94a3b8" },
-                    },
-                    invalid: { color: "#f43f5e" },
-                  },
-                }} />
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-slate-500">CVC</label>
-              <div className="rounded-xl border border-border bg-white px-3 py-3">
-                <CardCvcElement options={{
-                  style: {
-                    base: {
-                      fontSize: "16px",
-                      color: "#0f172a",
-                      fontFamily: "Inter, sans-serif",
-                      "::placeholder": { color: "#94a3b8" },
-                    },
-                    invalid: { color: "#f43f5e" },
-                  },
-                }} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <button
-        type="submit"
-        disabled={processing}
-        className="inline-flex w-full items-center justify-center rounded-full bg-[var(--gold)] px-5 py-3 text-sm font-semibold text-primary shadow-[0_10px_30px_rgba(252,211,77,0.3)] disabled:opacity-50"
-      >
-        {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : `Pagar R$ ${amount.toFixed(2).replace(".", ",")}`}
-      </button>
-    </form>
   );
 }
