@@ -117,7 +117,10 @@ export async function criarCheckoutStripe(pedidoId: string, secondVersion = fals
       existing.amount_total === totalAmount &&
       (existing.metadata?.segunda_versao === "true") === secondVersion
     ) {
-      if (existing.payment_method_types.includes("pix")) {
+      if (
+        existing.payment_method_types.includes("pix") ||
+        existing.metadata?.payment_methods_source === "dashboard"
+      ) {
         return {
           checkoutUrl: pedido.stripe_checkout_url,
           sessionId: pedido.stripe_session_id,
@@ -130,7 +133,6 @@ export async function criarCheckoutStripe(pedidoId: string, secondVersion = fals
   }
 
   const session = await stripeClient.checkout.sessions.create({
-    payment_method_types: ["card", "pix"],
     mode: "payment",
     line_items: [
       {
@@ -149,6 +151,7 @@ export async function criarCheckoutStripe(pedidoId: string, secondVersion = fals
       pedido_id: pedidoId,
       origem: "Canção de Fé",
       segunda_versao: String(secondVersion),
+      payment_methods_source: "dashboard",
     },
     success_url: getSuccessUrl(pedidoId),
     cancel_url: getCancelUrl(pedidoId),
