@@ -60,7 +60,11 @@ function getCancelUrl(orderId: string) {
   return `${STRIPE_APP_URL}/acompanhar?id=${encodeURIComponent(orderId)}&token=${generateOrderAccessToken(orderId)}`;
 }
 
-export async function criarCheckoutStripe(pedidoId: string, secondVersion = false) {
+export async function criarCheckoutStripe(
+  pedidoId: string,
+  secondVersion = false,
+  paymentMethod: "card" | "pix" = "card",
+) {
   const stripeClient = getStripeClient();
   if (!stripeClient) {
     throw new Error("STRIPE_SECRET_KEY não configurado. Configure a variável de ambiente STRIPE_SECRET_KEY.");
@@ -112,14 +116,13 @@ export async function criarCheckoutStripe(pedidoId: string, secondVersion = fals
         "Seu pagamento está aguardando confirmação. Aguarde antes de iniciar outro checkout.",
       );
     }
-    if (
-      existing.status === "open" &&
-      existing.amount_total === totalAmount &&
-      (existing.metadata?.segunda_versao === "true") === secondVersion
-    ) {
+    if (existing.status === "open") {
       if (
-        existing.payment_method_types.includes("pix") ||
-        existing.metadata?.payment_methods_source === "dashboard"
+        existing.amount_total === totalAmount &&
+        (existing.metadata?.segunda_versao === "true") === secondVersion &&
+        existing.metadata?.checkout_payment_method === paymentMethod &&
+        existing.payment_method_types.length === 1 &&
+        existing.payment_method_types[0] === paymentMethod
       ) {
         return {
           checkoutUrl: pedido.stripe_checkout_url,
@@ -133,6 +136,7 @@ export async function criarCheckoutStripe(pedidoId: string, secondVersion = fals
   }
 
   const session = await stripeClient.checkout.sessions.create({
+    payment_method_types: [paymentMethod],
     mode: "payment",
     line_items: [
       {
@@ -151,7 +155,7 @@ export async function criarCheckoutStripe(pedidoId: string, secondVersion = fals
       pedido_id: pedidoId,
       origem: "Canção de Fé",
       segunda_versao: String(secondVersion),
-      payment_methods_source: "dashboard",
+      checkout_payment_method: paymentMethod,
     },
     success_url: getSuccessUrl(pedidoId),
     cancel_url: getCancelUrl(pedidoId),

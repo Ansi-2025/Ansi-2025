@@ -1,7 +1,7 @@
 import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Loader2, Search, Music, Sparkles, ArrowRight, Copy, Check, Clock, Download, ShieldCheck, Headphones, MessageCircle } from "lucide-react";
+import { CheckCircle2, Loader2, Search, Music, Sparkles, ArrowRight, Copy, Check, Clock, Download, ShieldCheck, Headphones, MessageCircle, CreditCard, QrCode } from "lucide-react";
 import { Elements, CardNumberElement, CardExpiryElement, CardCvcElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import { approveLyric, createStripeCheckout, createStripePaymentIntent, getOrderStatus, getOrderStatusHistory, requestLyricRevision, STATUS_FLOW, STATUS_LABELS, updateCheckoutCustomerInfo, type PedidoStatus } from "@/lib/order.functions";
@@ -98,6 +98,8 @@ type Order = {
   cpf_cliente: string | null;
   basePriceCents: number;
 };
+
+type CheckoutMethod = "card" | "pix";
 
 let activePreviewAudio: HTMLAudioElement | null = null;
 
@@ -406,7 +408,7 @@ function TrackingPage() {
   const [order, setOrder] = useState<Order | null>(null);
   const [history, setHistory] = useState<Array<any>>([]);
   const [loading, setLoading] = useState(false);
-  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkoutLoading, setCheckoutLoading] = useState<CheckoutMethod | null>(null);
   const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const [paymentError, setPaymentError] = useState("");
@@ -512,19 +514,20 @@ function TrackingPage() {
     return () => clearInterval(interval);
   }, [order?.id, refreshOrder]);
 
-  const openStripeCheckout = async (withSecondVersion = secondVersionSelected) => {
+  const openStripeCheckout = async (withSecondVersion: boolean, paymentMethod: CheckoutMethod) => {
     if (!order) return;
     setCheckoutError("");
     setPaymentError("");
     setPaymentIntentClientSecret(null);
 
-    setCheckoutLoading(true);
+    setCheckoutLoading(paymentMethod);
     try {
       const result = await createCheckout({
         data: {
           id: order.id,
           token: orderToken || initialToken || undefined,
           secondVersion: withSecondVersion,
+          paymentMethod,
         },
       });
 
@@ -536,7 +539,7 @@ function TrackingPage() {
     } catch (error) {
       setCheckoutError(error instanceof Error ? error.message : "Erro ao criar pagamento Stripe.");
     } finally {
-      setCheckoutLoading(false);
+      setCheckoutLoading(null);
     }
   };
 
@@ -764,7 +767,7 @@ function Timeline({
   order: Order;
   history: Array<any>;
   checkoutError: string;
-  checkoutLoading: boolean;
+  checkoutLoading: CheckoutMethod | null;
   approvalLoading: boolean;
   approvalError: string;
   secondVersionSelected: boolean;
@@ -961,32 +964,44 @@ function Timeline({
               <div className="rounded-2xl border border-[#d4a25d]/35 bg-white/80 p-3 sm:p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#3e6049]">PAGAMENTO</p>
 
-                <div className="mt-3 space-y-2">
+                <div className="mt-3 grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={() => void openStripeCheckout(secondVersionSelected)}
-                    disabled={checkoutLoading}
-                    className="w-full rounded-2xl border border-[#3e6049]/40 bg-gradient-to-r from-[#3e6049] via-[#52735c] to-[#c48a43] p-3 text-left shadow-[0_12px_24px_rgba(62,96,73,0.22)] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+                    onClick={() => void openStripeCheckout(secondVersionSelected, "card")}
+                    disabled={checkoutLoading !== null}
+                    className="min-w-0 rounded-2xl border border-[#3e6049]/40 bg-gradient-to-r from-[#3e6049] to-[#52735c] p-3 text-center text-white shadow-[0_12px_24px_rgba(62,96,73,0.18)] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/80">💳 CARTÃO OU PIX</p>
-                        <p className="mt-1 text-base font-black uppercase text-white">{checkoutLoading ? "FINALIZANDO..." : `${secondVersionSelected ? "2 VERSÕES" : "SOMENTE HOJE"} POR ${formatPrice(totalCents)}`}</p>
-                        <p className="mt-0.5 text-[11px] text-white/80">Pagamento seguro. No Pix, a liberação ocorre após a confirmação.</p>
-                      </div>
-                      <span className="rounded-full bg-white/12 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-white">{formatPrice(totalCents)}</span>
-                    </div>
-                  </button>
-                  {checkoutError && (
-                    <p
-                      role="alert"
-                      className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
-                    >
-                      {checkoutError}
+                    <CreditCard className="mx-auto h-5 w-5" />
+                    <p className="mt-1 text-xs font-black uppercase tracking-wide">
+                      {checkoutLoading === "card" ? "ABRINDO..." : "Cartão"}
                     </p>
-                  )}
+                    <p className="mt-1 text-[11px] font-semibold">{formatPrice(totalCents)}</p>
+                  </button>
 
+                  <button
+                    type="button"
+                    onClick={() => void openStripeCheckout(secondVersionSelected, "pix")}
+                    disabled={checkoutLoading !== null}
+                    className="min-w-0 rounded-2xl border border-[#c48a43]/55 bg-[#f7f2e8] p-3 text-center text-[#795b30] shadow-[0_8px_18px_rgba(70,49,26,0.10)] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+                  >
+                    <QrCode className="mx-auto h-5 w-5" />
+                    <p className="mt-1 text-xs font-black uppercase tracking-wide">
+                      {checkoutLoading === "pix" ? "ABRINDO..." : "Pix"}
+                    </p>
+                    <p className="mt-1 text-[11px] font-semibold">{formatPrice(totalCents)}</p>
+                  </button>
                 </div>
+                <p className="mt-2 text-center text-[10px] text-[#666055]">
+                  {secondVersionSelected ? "2 versões" : "Música completa"} · Pagamento seguro pelo Stripe
+                </p>
+                {checkoutError && (
+                  <p
+                    role="alert"
+                    className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
+                  >
+                    {checkoutError}
+                  </p>
+                )}
               </div>
 
               <div className="rounded-2xl border border-[#d4c7b0]/70 bg-[#f7f2e8]/80 p-3 sm:p-4">

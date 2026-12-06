@@ -394,12 +394,13 @@ export const createStripeCheckout = createServerFn({ method: "POST" })
         id: orderIdSchema,
         token: z.string().optional(),
         secondVersion: z.boolean().optional(),
+        paymentMethod: z.enum(["card", "pix"]).default("card"),
       })
       .parse(data),
   )
   .handler(async ({ data }) => {
     validateOrderAccess(data.id, data.token);
-    return criarCheckoutStripe(data.id, data.secondVersion ?? false);
+    return criarCheckoutStripe(data.id, data.secondVersion ?? false, data.paymentMethod);
   });
 
 export const createStripePaymentIntent = createServerFn({ method: "POST" })
