@@ -94,6 +94,11 @@ type TrackedOrder = {
   status: PedidoStatus;
   created_at: string;
   status_atualizado_em: string;
+  url_previa: string | null;
+  url_previa_segunda_versao: string | null;
+  url_musica: string | null;
+  url_musica_segunda_versao: string | null;
+  stripe_checkout_url: string | null;
 };
 
 const STEPS = [
@@ -189,6 +194,11 @@ function RequestMusicPage() {
           status: order.status,
           created_at: order.created_at,
           status_atualizado_em: order.status_atualizado_em,
+          url_previa: order.url_previa,
+          url_previa_segunda_versao: order.url_previa_segunda_versao,
+          url_musica: order.url_musica,
+          url_musica_segunda_versao: order.url_musica_segunda_versao,
+          stripe_checkout_url: order.stripe_checkout_url,
         },
       ]);
     } catch (error) {
@@ -894,6 +904,13 @@ function RequestMusicPage() {
 }
 
 function OrderStatusSummary({ order }: { order: TrackedOrder }) {
+  const audioLinks = [
+    { label: "Ouvir prévia", url: order.url_previa },
+    { label: "Ouvir segunda prévia", url: order.url_previa_segunda_versao },
+    { label: "Ouvir música completa", url: order.url_musica },
+    { label: "Ouvir segunda música", url: order.url_musica_segunda_versao },
+  ].filter((audio): audio is { label: string; url: string } => Boolean(audio.url));
+
   return (
     <div className="rounded-xl border border-[#52735c]/25 bg-[#e8efe7]/80 p-3 text-left">
       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#4c4a43]">
@@ -907,6 +924,28 @@ function OrderStatusSummary({ order }: { order: TrackedOrder }) {
         Criado em {new Date(order.created_at).toLocaleDateString("pt-BR")} · Atualizado em{" "}
         {new Date(order.status_atualizado_em).toLocaleString("pt-BR")}
       </p>
+      {audioLinks.map((audio) => (
+        <div key={audio.label} className="mt-2">
+          <p className="mb-1 text-[10px] font-semibold text-[#4c4a43]">{audio.label}</p>
+          <audio
+            aria-label={audio.label}
+            controls
+            preload="none"
+            src={audio.url}
+            className="w-full"
+          />
+        </div>
+      ))}
+      {order.status === "pagamento" && order.stripe_checkout_url && (
+        <a
+          href={order.stripe_checkout_url}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2 inline-flex rounded-full bg-[#3e6049] px-3 py-1.5 text-[10px] font-bold text-white transition hover:bg-[#304c39]"
+        >
+          Continuar para pagamento
+        </a>
+      )}
     </div>
   );
 }

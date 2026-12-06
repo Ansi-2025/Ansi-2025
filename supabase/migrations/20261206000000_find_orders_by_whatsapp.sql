@@ -9,14 +9,28 @@ RETURNS TABLE (
   id uuid,
   status public.pedido_status,
   created_at timestamptz,
-  status_atualizado_em timestamptz
+  status_atualizado_em timestamptz,
+  url_previa text,
+  url_previa_segunda_versao text,
+  url_musica text,
+  url_musica_segunda_versao text,
+  stripe_checkout_url text
 )
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-  SELECT p.id, p.status, p.created_at, p.status_atualizado_em
+  SELECT
+    p.id,
+    p.status,
+    p.created_at,
+    p.status_atualizado_em,
+    p.url_previa,
+    p.url_previa_segunda_versao,
+    p.url_musica,
+    p.url_musica_segunda_versao,
+    p.stripe_checkout_url
   FROM public.pedidos AS p
   WHERE regexp_replace(COALESCE(p.telefone_cliente, ''), '[^0-9]', '', 'g')
       IN (p_phone_digits, '55' || p_phone_digits)

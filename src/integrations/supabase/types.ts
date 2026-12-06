@@ -210,6 +210,11 @@ export type Database = {
           status: Database["public"]["Enums"]["pedido_status"]
           created_at: string
           status_atualizado_em: string
+          url_previa: string | null
+          url_previa_segunda_versao: string | null
+          url_musica: string | null
+          url_musica_segunda_versao: string | null
+          stripe_checkout_url: string | null
         }[]
       }
     }
