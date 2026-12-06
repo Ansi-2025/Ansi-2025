@@ -252,39 +252,28 @@ function OrderAudioPlayer({
 
   return (
     <>
-      <div className="mx-auto mt-3 w-[94%] max-w-[700px] sm:w-[88%]">
+      {!hideDownload && (
+        <div className="mx-auto mt-3 w-[94%] max-w-[700px] sm:w-[88%]">
         <div className="relative overflow-hidden rounded-[18px] border border-[#3e6049]/25 bg-[linear-gradient(90deg,#3e6049,#52735c_55%,#c48a43)] shadow-[0_12px_24px_rgba(62,96,73,0.2)] sm:rounded-[24px]">
-          {hideDownload ? (
-            <button
-              type="button"
-              onClick={() => void handleToggle()}
-              className="relative flex w-full items-center justify-center gap-2 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:brightness-110 sm:gap-3 sm:py-4 sm:text-lg"
-            >
-              <Headphones className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
-              <span>{guiding ? "CANCELAR ORIENTAÇÃO" : actionLabel ?? `OUVIR ${title}`}</span>
-            </button>
-          ) : (
-            <>
-              <a
-                href={src}
-                download
-                aria-label={downloadLabel ?? `Baixar ${title}`}
-                title={downloadLabel ?? `Baixar ${title}`}
-                className="relative flex w-full items-center justify-center gap-2 py-2 text-xs font-semibold text-white transition-transform hover:-translate-y-0.5 hover:brightness-110 sm:gap-3 sm:py-4 sm:text-xl"
-              >
-                <Download className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
-                <span>{downloadLabel ?? `Baixar ${title}`}</span>
-              </a>
+          <a
+            href={src}
+            download
+            aria-label={downloadLabel ?? `Baixar ${title}`}
+            title={downloadLabel ?? `Baixar ${title}`}
+            className="relative flex w-full items-center justify-center gap-2 py-2 text-xs font-semibold text-white transition-transform hover:-translate-y-0.5 hover:brightness-110 sm:gap-3 sm:py-4 sm:text-xl"
+          >
+            <Download className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
+            <span>{downloadLabel ?? `Baixar ${title}`}</span>
+          </a>
 
-              <span className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-[10px] border border-white/20 bg-[#1d1c2d]/60 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] sm:right-3 sm:h-10 sm:w-10 sm:rounded-[14px]">
-                <Download className="h-3 w-3 sm:h-4 sm:w-4" />
-              </span>
-            </>
-          )}
+          <span className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-[10px] border border-white/20 bg-[#1d1c2d]/60 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] sm:right-3 sm:h-10 sm:w-10 sm:rounded-[14px]">
+            <Download className="h-3 w-3 sm:h-4 sm:w-4" />
+          </span>
         </div>
-      </div>
+        </div>
+      )}
 
-      <div className="mx-auto mt-2.5 w-[94%] max-w-[700px] sm:mt-3 sm:w-[88%]">
+      <div className={`mx-auto mt-2.5 max-w-[700px] sm:mt-3 ${hideDownload ? "w-full" : "w-[94%] sm:w-[88%]"}`}>
         <div className="flex items-center gap-2 rounded-[999px] border border-[#d4c7b0]/70 bg-[#f7f2e8]/90 px-2 py-1.5 shadow-[0_6px_18px_rgba(70,49,26,0.1)] sm:gap-3 sm:px-3.5 sm:py-3">
           <button
             type="button"
@@ -317,6 +306,16 @@ function OrderAudioPlayer({
               />
             </div>
             <span className="min-w-[30px] text-right text-[9px] font-medium text-[#55554f] sm:min-w-[38px] sm:text-xs">{formatTime(duration)}</span>
+            {hideDownload && (
+              <button
+                type="button"
+                onClick={() => void handleToggle()}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[linear-gradient(90deg,#3e6049,#52735c_55%,#c48a43)] px-2.5 py-2 text-[8px] font-bold uppercase tracking-[0.08em] text-white shadow-sm transition hover:brightness-110 sm:gap-2 sm:px-5 sm:py-3 sm:text-[10px] sm:tracking-[0.12em]"
+              >
+                <Headphones className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span>{guiding ? "CANCELAR" : actionLabel ?? `OUVIR ${title}`}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -856,12 +855,18 @@ function Timeline({
           </div>
         )}
         {previewReady && !paymentReceived && primaryPreviewUrl && (
-          <div className="mt-3 rounded-2xl border border-[#d4a25d]/45 bg-white/85 p-3 shadow-[0_8px_24px_rgba(70,49,26,0.08)] sm:p-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#3e6049]/25 bg-[#e8efe7] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#3e6049]">
-              <Headphones className="h-3.5 w-3.5" /> � OUÇA UM TRECHO
+          <div className="mt-3 rounded-[28px] border border-[#d4a25d]/45 bg-[linear-gradient(145deg,rgba(255,255,255,0.96),rgba(255,250,242,0.96)_65%,rgba(247,242,232,0.95))] p-4 shadow-[0_12px_30px_rgba(70,49,26,0.1)] sm:p-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#3e6049]/35 bg-[#e8efe7]/75 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#3e6049]">
+              <Headphones className="h-4 w-4" />
+              <Sparkles className="h-3.5 w-3.5 text-[#c48a43]" />
+              <span>OUÇA UM TRECHO</span>
             </div>
-            <h3 className="mt-3 font-display text-xl leading-tight font-semibold text-[#28352d] sm:text-2xl">Sua música está quase pronta.</h3>
-            <p className="mt-1 text-xs leading-relaxed text-[#55554f]">Esta é uma prévia da música.</p>
+            <h3 className="mt-4 font-display text-3xl font-bold leading-[1.05] tracking-[-0.04em] text-[#17231d] sm:text-4xl">
+              <span className="block">Sua música está</span>
+              <span className="block text-[#c48a43]">quase pronta.</span>
+            </h3>
+            <div className="mt-2 h-1 w-36 rounded-full bg-[#c48a43]" />
+            <p className="mt-3 text-sm leading-relaxed text-[#55554f]">Esta é uma prévia da música.</p>
 
             <OrderAudioPlayer
               src={`${primaryPreviewUrl}#t=0,${PREVIEW_LIMIT_SECONDS}`}
@@ -881,27 +886,55 @@ function Timeline({
               />
             )}
 
-            <div className="mt-4 space-y-3">
-              <div className="rounded-2xl border border-[#d4c7b0]/70 bg-[#f7f2e8]/80 p-3 sm:p-4">
+            <div className="mt-5 space-y-3">
+              <div className="rounded-[24px] border border-[#d4c7b0]/75 bg-white/70 p-4 shadow-[0_12px_28px_rgba(70,49,26,0.1)] sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#3e6049]">❤️ GOSTOU DA SUA MÚSICA?</p>
                   <span className="rounded-full border border-[#c48a43]/35 bg-white/70 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-[#795b30]">Somente hoje</span>
                 </div>
-                <h4 className="mt-2 font-display text-xl leading-tight text-[#28352d]">Música completa por {formatPrice(order.basePriceCents)}.</h4>
+                <h4 className="mt-2 font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-[#17231d] sm:text-3xl">
+                  Música completa por <span className="text-[#3e6049]">{formatPrice(order.basePriceCents)}.</span>
+                </h4>
 
-                <div className="mt-3 space-y-1.5 text-xs text-[#3e6049]">
+                <div className="mt-4 divide-y divide-[#d4c7b0]/70 text-sm text-[#28352d]">
                   {[
                     "Música completa",
                     "Feita com a sua história",
                     "Arquivo para guardar e ouvir quando quiser",
                     "Pagamento seguro",
                   ].map((benefit) => (
-                    <div key={benefit} className="flex items-center gap-2 rounded-full border border-[#d4c7b0]/60 bg-white/80 px-3 py-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#3e6049]" />
+                    <div key={benefit} className="flex items-center gap-3 py-2">
+                      <CheckCircle2 className="h-5 w-5 shrink-0 rounded-full bg-[#3e6049] text-white" />
                       <span>{benefit}</span>
                     </div>
                   ))}
                 </div>
+
+                <button
+                  type="button"
+                  aria-pressed={secondVersionSelected}
+                  onClick={() => {
+                    if (!secondVersionSelected) void playGuidance("secondVersion");
+                    setSecondVersionSelected((prev) => !prev);
+                  }}
+                  className={`mt-4 w-full rounded-2xl border p-3 text-left transition sm:p-4 ${secondVersionSelected ? "border-[#3e6049]/55 bg-[#e8efe7]/80 shadow-[0_8px_18px_rgba(62,96,73,0.12)]" : "border-[#c48a43]/40 bg-[#f7f2e8]/75 hover:bg-[#f7f2e8]"}`}
+                >
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#795b30] sm:text-xs">⭐ SEGUNDA VERSÃO</span>
+                    <span className="shrink-0 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-bold text-[#795b30]">+{formatPrice(SECOND_VERSION_PRICE_CENTS)}</span>
+                  </span>
+                  <span className="mt-2 flex items-center justify-between gap-3">
+                    <span className="text-xs leading-relaxed text-[#55554f]">Outra versão da mesma história, com uma nova interpretação.</span>
+                    <span className={`shrink-0 text-[10px] font-black uppercase tracking-[0.1em] ${secondVersionSelected ? "text-[#3e6049]" : "text-[#795b30]"}`}>
+                      {secondVersionSelected ? "Selecionada" : "Adicionar"}
+                    </span>
+                  </span>
+                  {secondVersionSelected && (
+                    <span className="mt-2 block text-[11px] font-semibold text-[#3e6049]">
+                      Total com 2 versões: {formatPrice(totalCents)}
+                    </span>
+                  )}
+                </button>
               </div>
 
               <div className="rounded-2xl border border-[#d4a25d]/35 bg-white/80 p-3 sm:p-4">
@@ -945,21 +978,6 @@ function Timeline({
                     {checkoutError}
                   </p>
                 )}
-              </div>
-
-              <div className="rounded-2xl border border-[#d4c7b0]/70 bg-[#f7f2e8]/80 p-3 sm:p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#795b30]">⭐ SEGUNDA VERSÃO</p>
-                <p className="mt-1 text-xs leading-relaxed text-[#55554f]">Outra versão da mesma história por +{formatPrice(SECOND_VERSION_PRICE_CENTS)}.</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!secondVersionSelected) void playGuidance("secondVersion");
-                    setSecondVersionSelected((prev) => !prev);
-                  }}
-                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#c48a43]/45 bg-white/80 px-3 py-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#795b30] transition hover:bg-[#f7f2e8]"
-                >
-                  {secondVersionSelected ? `2ª VERSÃO SELECIONADA — ${formatPrice(totalCents)}` : `QUERO UMA 2ª VERSÃO +${formatPrice(SECOND_VERSION_PRICE_CENTS)}`}
-                </button>
               </div>
             </div>
           </div>
