@@ -666,35 +666,35 @@ function TrackingPage() {
         <div className="mx-auto max-w-3xl px-5 pb-4 text-[#28352d]"><GuidanceToggle hideLabel /></div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-4xl flex-col items-center gap-6 px-5 py-8 md:px-8 md:py-12">
-        <div className="w-full max-w-3xl rounded-2xl border border-[#d4a25d]/55 bg-white/85 p-5 shadow-[0_8px_24px_rgba(70,49,26,0.12)] sm:p-7">
+      <main className="mx-auto flex w-full max-w-4xl flex-col items-center gap-4 px-4 py-5 sm:gap-5 sm:px-5 sm:py-6 md:px-8 md:py-8">
+        <div className="w-full max-w-2xl rounded-2xl border border-[#d4a25d]/55 bg-white/85 p-4 shadow-[0_8px_24px_rgba(70,49,26,0.12)] sm:p-5">
           <label className="block">
-            <span className="text-xs uppercase tracking-[0.18em] text-[#9a6429]">Link completo do pedido</span>
+            <span className="text-[11px] uppercase tracking-[0.16em] text-[#9a6429]">Link do pedido</span>
             <div className="mt-2 flex gap-2">
               <input
                 value={trackingLink}
                 onChange={(e) => setTrackingLink(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && trackingLink && openTrackingLink()}
                 placeholder="Cole aqui o link completo que você recebeu"
-                className="flex-1 rounded-xl border border-[#c7b38f]/60 bg-white/75 px-4 py-3 font-mono text-sm text-[#28352d] outline-none placeholder:text-[#817b70] focus:border-[#52735c]"
+                className="flex-1 rounded-xl border border-[#c7b38f]/60 bg-white/75 px-3 py-2.5 font-mono text-sm text-[#28352d] outline-none placeholder:text-[#817b70] focus:border-[#52735c]"
               />
               <button
                 onClick={openTrackingLink}
                 disabled={!trackingLink || loading}
                 aria-label="Abrir link do pedido"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#3e6049] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#304c39] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#3e6049] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#304c39] disabled:opacity-50"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
               </button>
             </div>
           </label>
-          <p className="mt-3 text-sm text-[#55554f]">
-            Guarde o link do pedido. Se não o tiver,{" "}
+          <p className="mt-2 text-xs text-[#55554f]">
+            Perdeu o link?{" "}
             <a href={`https://wa.me/${OWNER_WHATSAPP_NUMBER}`} className="text-[#3e6049] underline">
               solicite um novo pelo WhatsApp
             </a>.
           </p>
-          {err && <p className="mt-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{err}</p>}
+          {err && <p className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800">{err}</p>}
         </div>
 
         {order && (
@@ -815,15 +815,15 @@ function Timeline({
   const [generationMessageIndex, setGenerationMessageIndex] = useState(0);
   const musicGenerationMessages = [
     {
-      text: "Estamos criando sua música com atenção.",
+      text: "Criando sua música...",
       duration: 15000,
     },
     {
-      text: "Ajustando os últimos detalhes com cuidado.",
+      text: "Ajustando os detalhes...",
       duration: 15000,
     },
     {
-      text: "Quase pronta — em instantes ela será sua.",
+      text: "Quase pronta!",
       duration: 15000,
     },
   ];
@@ -864,19 +864,19 @@ function Timeline({
   const showSecondPreview = Boolean(secondaryPreviewUrl && (secondVersionSelected || order.segunda_versao || paymentReceived));
 
   return (
-    <div className="mx-auto mt-4 w-full max-w-3xl rounded-3xl border border-[#d4a25d]/55 bg-white/90 p-4 text-[#172033] shadow-[0_8px_24px_rgba(70,49,26,0.12)] sm:p-6 md:mt-8 md:p-8">
-      <div className="mb-5 rounded-[28px] border border-[#d4a25d]/35 bg-white/85 p-4 shadow-[0_8px_24px_rgba(70,49,26,0.08)] sm:p-5">
+    <div className="mx-auto mt-3 w-full max-w-2xl rounded-2xl border border-[#d4a25d]/55 bg-white/90 p-3 text-[#172033] shadow-[0_8px_24px_rgba(70,49,26,0.12)] sm:p-4 md:mt-5 md:p-5">
+      <div className="mb-4 rounded-2xl border border-[#d4a25d]/35 bg-white/85 p-3 shadow-[0_8px_24px_rgba(70,49,26,0.08)] sm:p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.22em] text-[#9a6429]">DADOS DA MÚSICA</p>
-            <h2 className="mt-2 font-display text-2xl font-semibold leading-none tracking-[-0.05em] text-[#28352d] sm:text-3xl">{order.nome_cliente}</h2>
+            <p className="text-[9px] uppercase tracking-[0.18em] text-[#9a6429]">PEDIDO</p>
+            <h2 className="mt-1 font-display text-xl font-semibold leading-none tracking-[-0.05em] text-[#28352d] sm:text-2xl">{order.nome_cliente}</h2>
           </div>
-          <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] ${order.segunda_versao ? "border-[#d4a25d] bg-[#f7f2e8] text-[#795b30]" : "border-[#d4c7b0] bg-white/70 text-[#666055]"}`}>
+          <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] ${order.segunda_versao ? "border-[#d4a25d] bg-[#f7f2e8] text-[#795b30]" : "border-[#d4c7b0] bg-white/70 text-[#666055]"}`}>
             {order.segunda_versao ? "2 versões" : "1 versão"}
           </span>
         </div>
 
-        <div className="mt-4 grid gap-2 rounded-2xl border border-[#d4c7b0]/70 bg-[#f7f2e8]/80 p-3 text-[11px] uppercase tracking-[0.14em] text-[#666055]">
+        <div className="mt-3 grid gap-1.5 rounded-2xl border border-[#d4c7b0]/70 bg-[#f7f2e8]/80 p-2.5 text-[10px] uppercase tracking-[0.12em] text-[#666055]">
           <div className="flex items-start justify-between gap-4">
             <span className="shrink-0">Estilo</span>
             <span className="min-w-0 max-w-[60%] break-words text-right font-medium leading-relaxed text-[#28352d]">{order.genero_musical ?? "Estilo personalizado"}</span>
@@ -896,43 +896,40 @@ function Timeline({
         </div>
 
         {isStripeProcessing && order.status === "pagamento" && Boolean(order.stripe_payment_status) && (
-          <div className="mt-4 rounded-2xl border border-[#d4a25d]/40 bg-[#f7f2e8] p-4 text-sm text-[#795b30]">
+          <div className="mt-3 rounded-2xl border border-[#d4a25d]/40 bg-[#f7f2e8] p-3 text-xs text-[#795b30]">
             <p className="font-semibold">🟡 CONFIRMANDO SEU PAGAMENTO</p>
-            <p className="mt-1 text-[#55554f]">Estamos verificando seu pagamento. Assim que estiver tudo certo, sua música será liberada.</p>
+            <p className="mt-1 text-[#55554f]">Avisaremos assim que a música for liberada.</p>
           </div>
         )}
         {paymentReceived && (
-          <div className="mt-4 rounded-2xl border border-[#3e6049]/25 bg-[#e8efe7] p-4 text-sm text-[#304c39]">
+          <div className="mt-3 rounded-2xl border border-[#3e6049]/25 bg-[#e8efe7] p-3 text-xs text-[#304c39]">
             <p className="font-semibold">🟢 PAGAMENTO CONFIRMADO!</p>
-            <p className="mt-1 text-[#3e6049]">Está tudo certo! Sua música completa está sendo liberada. 🎵</p>
+            <p className="mt-1 text-[#3e6049]">Sua música completa está sendo liberada. 🎵</p>
             {!order.url_musica && !order.url_musica_segunda_versao && (
-              <p className="mt-2 font-medium text-[#795b30]">Estamos finalizando a liberação do arquivo completo para download.</p>
+              <p className="mt-1 font-medium text-[#795b30]">Finalizando o arquivo para download.</p>
             )}
           </div>
         )}
         {musicBeingGenerated && (
-          <div className="mt-4 rounded-[28px] border border-[#d4af69]/20 bg-[#171b22] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.35)]">
-            <div className="flex items-center gap-4">
-              <div className="relative grid h-14 w-14 place-items-center rounded-full border border-[#d4af69]/40 bg-[#d4af69]/10 text-[#f3d59d]">
-                <Clock className="h-7 w-7 animate-spin" />
+          <div className="mt-3 rounded-2xl border border-[#d4af69]/20 bg-[#171b22] p-4 shadow-[0_18px_45px_rgba(0,0,0,0.35)]">
+            <div className="flex items-center gap-3">
+              <div className="relative grid h-11 w-11 place-items-center rounded-full border border-[#d4af69]/40 bg-[#d4af69]/10 text-[#f3d59d]">
+                <Clock className="h-5 w-5 animate-spin" />
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f3d59d]">Produzindo sua música</p>
-                <h3 className="font-display text-[1.5rem] leading-none font-semibold text-[#f8f5f2] sm:text-[1.7rem]">Aguarde um momento</h3>
+                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#f3d59d]">Produzindo sua música</p>
+                <h3 className="font-display text-xl leading-none font-semibold text-[#f8f5f2]">Só mais um pouco</h3>
               </div>
             </div>
 
-            <div className="mt-4 rounded-[20px] border border-[#d4af69]/25 bg-[#1f2630] p-4 text-sm text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+            <div className="mt-3 rounded-2xl border border-[#d4af69]/25 bg-[#1f2630] p-3 text-xs text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
               <p
                 key={`generation-message-${generationMessageIndex}`}
-                className="animate-in fade-in-0 slide-in-from-bottom-1 text-base font-medium leading-relaxed text-[#f8f5f2] duration-700"
+                className="animate-in fade-in-0 slide-in-from-bottom-1 text-sm font-medium leading-relaxed text-[#f8f5f2] duration-700"
               >
-                {musicGenerationMessages[generationMessageIndex]?.text ?? "Estamos preparando sua música com todo o cuidado."}
+                {musicGenerationMessages[generationMessageIndex]?.text ?? "Estamos preparando sua música."}
               </p>
-              <p className="mt-3 text-zinc-300">
-                Estamos cuidando dos últimos detalhes para entregar algo especial.
-              </p>
-              <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/5">
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/5">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#ff5d73] via-[#d946ef] to-[#8b5cf6] transition-all duration-700 ease-out"
                   style={{ width: `${((generationMessageIndex + 1) / musicGenerationMessages.length) * 100}%` }}
@@ -942,12 +939,12 @@ function Timeline({
           </div>
         )}
         {previewReady && !paymentReceived && primaryPreviewUrl && (
-          <div className="mt-4 rounded-[28px] border border-[#d4a25d]/45 bg-white/85 p-5 shadow-[0_8px_24px_rgba(70,49,26,0.08)]">
+          <div className="mt-3 rounded-2xl border border-[#d4a25d]/45 bg-white/85 p-3 shadow-[0_8px_24px_rgba(70,49,26,0.08)] sm:p-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#3e6049]/25 bg-[#e8efe7] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#3e6049]">
               <Headphones className="h-3.5 w-3.5" /> � OUÇA UM TRECHO
             </div>
-            <h3 className="mt-4 font-display text-[1.9rem] leading-none font-semibold text-[#28352d] sm:text-[2.2rem]">Essa música foi feita especialmente para você.</h3>
-            <p className="mt-3 text-sm leading-relaxed text-[#55554f]">Você está ouvindo apenas um trecho da sua música personalizada.</p>
+            <h3 className="mt-3 font-display text-xl leading-tight font-semibold text-[#28352d] sm:text-2xl">Sua música está quase pronta.</h3>
+            <p className="mt-1 text-xs leading-relaxed text-[#55554f]">Esta é uma prévia da música.</p>
 
             <OrderAudioPlayer
               src={`${primaryPreviewUrl}#t=0,${PREVIEW_LIMIT_SECONDS}`}
@@ -967,44 +964,44 @@ function Timeline({
               />
             )}
 
-            <div className="mt-5 space-y-4">
-              <div className="rounded-[22px] border border-[#d4c7b0]/70 bg-[#f7f2e8]/80 p-4 sm:p-5">
+            <div className="mt-4 space-y-3">
+              <div className="rounded-2xl border border-[#d4c7b0]/70 bg-[#f7f2e8]/80 p-3 sm:p-4">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#3e6049]">❤️ GOSTOU DA SUA MÚSICA?</p>
                   <span className="rounded-full border border-[#c48a43]/35 bg-white/70 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-[#795b30]">Somente hoje</span>
                 </div>
-                <h4 className="mt-3 font-display text-[1.8rem] leading-none text-[#28352d]">Receba a música completa por {formatPrice(order.basePriceCents)}.</h4>
+                <h4 className="mt-2 font-display text-xl leading-tight text-[#28352d]">Música completa por {formatPrice(order.basePriceCents)}.</h4>
 
-                <div className="mt-4 space-y-2 text-sm text-[#3e6049]">
+                <div className="mt-3 space-y-1.5 text-xs text-[#3e6049]">
                   {[
                     "Música completa",
                     "Feita com a sua história",
                     "Arquivo para guardar e ouvir quando quiser",
                     "Pagamento seguro",
                   ].map((benefit) => (
-                    <div key={benefit} className="flex items-center gap-2 rounded-full border border-[#d4c7b0]/60 bg-white/80 px-3 py-2">
-                      <CheckCircle2 className="h-4 w-4 text-[#3e6049]" />
+                    <div key={benefit} className="flex items-center gap-2 rounded-full border border-[#d4c7b0]/60 bg-white/80 px-3 py-1.5">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#3e6049]" />
                       <span>{benefit}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="rounded-[26px] border border-[#d4a25d]/35 bg-white/80 p-4 sm:p-5">
+              <div className="rounded-2xl border border-[#d4a25d]/35 bg-white/80 p-3 sm:p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#3e6049]">PAGAMENTO</p>
 
-                <div className="mt-4 space-y-3">
+                <div className="mt-3 space-y-2">
                   <button
                     type="button"
                     onClick={() => void openStripeCheckout(secondVersionSelected)}
                     disabled={checkoutLoading}
-                    className="w-full rounded-[20px] border border-[#3e6049]/40 bg-gradient-to-r from-[#3e6049] via-[#52735c] to-[#c48a43] p-4 text-left shadow-[0_12px_24px_rgba(62,96,73,0.22)] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+                    className="w-full rounded-2xl border border-[#3e6049]/40 bg-gradient-to-r from-[#3e6049] via-[#52735c] to-[#c48a43] p-3 text-left shadow-[0_12px_24px_rgba(62,96,73,0.22)] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/80">💳 CARTÃO</p>
-                        <p className="mt-2 text-lg font-black uppercase text-white">{checkoutLoading ? "FINALIZANDO..." : `${secondVersionSelected ? "2 VERSÕES" : "SOMENTE HOJE"} POR ${formatPrice(totalCents)}`}</p>
-                        <p className="mt-1 text-xs text-white/80">Pagamento online e seguro.</p>
+                        <p className="mt-1 text-base font-black uppercase text-white">{checkoutLoading ? "FINALIZANDO..." : `${secondVersionSelected ? "2 VERSÕES" : "SOMENTE HOJE"} POR ${formatPrice(totalCents)}`}</p>
+                        <p className="mt-0.5 text-[11px] text-white/80">Pagamento seguro.</p>
                       </div>
                       <span className="rounded-full bg-white/12 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-white">{formatPrice(totalCents)}</span>
                     </div>
@@ -1013,16 +1010,16 @@ function Timeline({
                 </div>
               </div>
 
-              <div className="rounded-[22px] border border-[#d4c7b0]/70 bg-[#f7f2e8]/80 p-4 sm:p-5">
+              <div className="rounded-2xl border border-[#d4c7b0]/70 bg-[#f7f2e8]/80 p-3 sm:p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#795b30]">⭐ SEGUNDA VERSÃO</p>
-                <p className="mt-2 text-sm leading-relaxed text-[#55554f]">Crie outra interpretação da mesma história por apenas +{formatPrice(SECOND_VERSION_PRICE_CENTS)}.</p>
+                <p className="mt-1 text-xs leading-relaxed text-[#55554f]">Outra versão da mesma história por +{formatPrice(SECOND_VERSION_PRICE_CENTS)}.</p>
                 <button
                   type="button"
                   onClick={() => {
                     if (!secondVersionSelected) void playGuidance("secondVersion");
                     setSecondVersionSelected((prev) => !prev);
                   }}
-                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#c48a43]/45 bg-white/80 px-4 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-[#795b30] transition hover:bg-[#f7f2e8]"
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#c48a43]/45 bg-white/80 px-3 py-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#795b30] transition hover:bg-[#f7f2e8]"
                 >
                   {secondVersionSelected ? `2ª VERSÃO SELECIONADA — ${formatPrice(totalCents)}` : `QUERO UMA 2ª VERSÃO +${formatPrice(SECOND_VERSION_PRICE_CENTS)}`}
                 </button>
@@ -1103,15 +1100,15 @@ function Timeline({
               )}
             </div>
 
-            <div className="mx-auto w-[92%] max-w-[760px] rounded-[28px] border border-[#d4a25d]/40 bg-white/80 p-4 shadow-[0_8px_24px_rgba(70,49,26,0.1)]">
+            <div className="mx-auto w-[94%] max-w-[700px] rounded-2xl border border-[#d4a25d]/40 bg-white/80 p-3 shadow-[0_8px_24px_rgba(70,49,26,0.1)]">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-4">
                   <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-[#3e6049]/25 bg-[#e8efe7] text-[#3e6049]">
                     <ShieldCheck className="h-7 w-7" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-display text-[2rem] font-semibold leading-none tracking-[-0.05em] text-[#28352d]">Arquivos seguros e de alta qualidade</h3>
-                    <p className="mt-2 text-sm text-[#55554f]">Baixe e ouça quando quiser. Suas músicas estão protegidas e disponíveis para você.</p>
+                    <h3 className="font-display text-xl font-semibold leading-tight tracking-[-0.03em] text-[#28352d]">Música segura e pronta para ouvir</h3>
+                    <p className="mt-1 text-xs text-[#55554f]">Baixe e ouça quando quiser.</p>
                   </div>
                 </div>
 
@@ -1124,7 +1121,7 @@ function Timeline({
         )}
       </div>
 
-      <ol className="relative space-y-4 border-l-2 border-[#d4c7b0] pl-6">
+      <ol className="relative space-y-2 border-l-2 border-[#d4c7b0] pl-5">
         {STATUS_FLOW.map((step, i) => {
           const isDone = i < currentIdx;
           const isCurrent = i === currentIdx;
@@ -1143,7 +1140,7 @@ function Timeline({
               <button
                 type="button"
                 onClick={() => onSelectStatus(step)}
-                className={`group flex w-full items-start gap-3 rounded-2xl px-4 py-3 text-left transition ${
+                className={`group flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left transition ${
                   isSelected ? "bg-[#e8efe7] ring-2 ring-[#3e6049]/20" : "hover:bg-[#f7f2e8]"
                 } ${isReached ? "" : "opacity-70"}`}
               >
@@ -1159,25 +1156,25 @@ function Timeline({
                   {isDone ? <CheckCircle2 className="h-4 w-4" /> : isCurrent ? <Sparkles className="h-3.5 w-3.5" /> : <ArrowRight className="h-3 w-3" />}
                 </span>
                 <div className="flex-1">
-                  <div className={`font-display text-base font-semibold ${isCurrent ? "text-[#28352d]" : isDone ? "text-[#3e6049]" : "text-[#817b70]"}`}>
+                  <div className={`font-display text-sm font-semibold ${isCurrent ? "text-[#28352d]" : isDone ? "text-[#3e6049]" : "text-[#817b70]"}`}>
                     {timelineLabel(step)}
                   </div>
                   {isCurrent && (
-                    <div className="mt-1 text-xs text-[#666055]">
-                      Atualizado em {new Date(order.status_atualizado_em).toLocaleString("pt-BR")}
+                    <div className="mt-0.5 text-[10px] text-[#666055]">
+                      Atualizado {new Date(order.status_atualizado_em).toLocaleString("pt-BR")}
                     </div>
                   )}
                 </div>
               </button>
 
               {isCurrent && step === "aguardando_aprovacao_letra" && (
-                <div className="mt-3 rounded-2xl border border-[#d4a25d]/45 bg-[#f7f2e8]/80 p-4">
-                  <p className="mb-3 text-xs font-semibold text-[#9a6429] uppercase tracking-[0.18em]">Sua letra está pronta</p>
-                  <p className="text-sm text-[#55554f]">Confira o roteiro e a letra da música, e escolha se você aprova ou pede uma revisão.</p>
+                <div className="mt-2 rounded-2xl border border-[#d4a25d]/45 bg-[#f7f2e8]/80 p-3">
+                  <p className="mb-2 text-[11px] font-semibold text-[#9a6429] uppercase tracking-[0.16em]">Sua letra está pronta</p>
+                  <p className="text-xs text-[#55554f]">Confira e aprove a letra ou peça uma revisão.</p>
 
                   {excerpt && (
-                    <div className="mt-4 rounded-2xl border border-[#d4c7b0]/70 bg-white/90 p-4">
-                      <div className="mb-3 flex items-center justify-between gap-2">
+                    <div className="mt-3 rounded-2xl border border-[#d4c7b0]/70 bg-white/90 p-3">
+                      <div className="mb-2 flex items-center justify-between gap-2">
                         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Letra</p>
                         <button
                           type="button"
@@ -1188,42 +1185,42 @@ function Timeline({
                         </button>
                       </div>
 
-                      <div className="mb-3 flex flex-wrap gap-3 rounded-xl border border-[#d4c7b0]/60 bg-[#f7f2e8]/70 p-3 text-[11px] text-[#666055]">
+                      <div className="mb-2 flex flex-wrap gap-2 rounded-xl border border-[#d4c7b0]/60 bg-[#f7f2e8]/70 p-2.5 text-[10px] text-[#666055]">
                         <span><strong className="text-primary">Pedido por:</strong> {order.nome_cliente}</span>
                         <span><strong className="text-primary">Para:</strong> {order.para_quem || "Não informado"}</span>
                         <span><strong className="text-primary">Ocasião:</strong> {order.ocasiao || "Não informada"}</span>
                       </div>
 
                       {showFullLyric ? (
-                        <div className="whitespace-pre-wrap text-sm leading-7 text-[#28352d]">
+                        <div className="whitespace-pre-wrap text-sm leading-6 text-[#28352d]">
                           {lyricPreview}
                         </div>
                       ) : (
-                        <div className="whitespace-pre-wrap text-sm leading-7 text-[#666055]">
+                        <div className="whitespace-pre-wrap text-sm leading-6 text-[#666055]">
                           {lyricPreview.slice(0, 220)}{lyricPreview.length > 220 ? "..." : ""}
                         </div>
                       )}
                     </div>
                   )}
 
-                  <div className="mt-4 rounded-2xl border border-[#d4c7b0]/70 bg-white/75 p-4">
+                  <div className="mt-3 rounded-2xl border border-[#d4c7b0]/70 bg-white/75 p-3">
                     <label className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">O que você quer melhorar?</label>
                     <textarea
                       value={revisionFeedback}
                       onChange={(event) => setRevisionFeedback(event.target.value)}
-                      rows={4}
                       maxLength={1000}
-                      placeholder="Ex.: quero mais emoção no refrão, acrescentar uma parte sobre gratidão e mudar o último verso para ficar mais forte."
-                      className="mt-2 w-full rounded-xl border border-[#c7b38f]/60 bg-white px-3 py-3 text-sm text-[#28352d] outline-none placeholder:text-[#817b70] focus:border-[#52735c]"
+                      rows={3}
+                      placeholder="Ex.: ajuste o refrão ou mude o último verso."
+                      className="mt-2 w-full rounded-xl border border-[#c7b38f]/60 bg-white px-3 py-2.5 text-sm text-[#28352d] outline-none placeholder:text-[#817b70] focus:border-[#52735c]"
                     />
                   </div>
 
-                  <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                     <button
                       type="button"
                       onClick={handleApproveLyric}
                       disabled={approvalLoading}
-                      className="inline-flex items-center justify-center rounded-full bg-[#3e6049] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#304c39] disabled:opacity-50"
+                      className="inline-flex items-center justify-center rounded-full bg-[#3e6049] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#304c39] disabled:opacity-50"
                     >
                       {approvalLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Aprovar letra"}
                     </button>
@@ -1231,7 +1228,7 @@ function Timeline({
                       type="button"
                       onClick={() => handleRequestRevision(revisionFeedback)}
                       disabled={approvalLoading}
-                      className="inline-flex items-center justify-center rounded-full border border-[#c48a43] bg-white/80 px-5 py-3 text-sm font-semibold text-[#795b30] transition hover:bg-[#f7f2e8] disabled:opacity-50"
+                      className="inline-flex items-center justify-center rounded-full border border-[#c48a43] bg-white/80 px-4 py-2.5 text-sm font-semibold text-[#795b30] transition hover:bg-[#f7f2e8] disabled:opacity-50"
                     >
                       {approvalLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Pedir revisão"}
                     </button>
@@ -1240,28 +1237,25 @@ function Timeline({
                 </div>
               )}
               {isCurrent && step === "gerando_musica" && (
-                <div className="mt-3 rounded-[28px] border border-[#d4a25d]/40 bg-white/85 p-5 shadow-[0_8px_24px_rgba(70,49,26,0.08)]">
-                  <div className="flex items-center gap-4">
-                    <div className="relative grid h-14 w-14 place-items-center rounded-full border border-[#c48a43]/40 bg-[#f7f2e8] text-[#9a6429]">
-                      <Clock className="h-7 w-7 animate-spin" />
+                <div className="mt-2 rounded-2xl border border-[#d4a25d]/40 bg-white/85 p-4 shadow-[0_8px_24px_rgba(70,49,26,0.08)]">
+                  <div className="flex items-center gap-3">
+                    <div className="relative grid h-11 w-11 place-items-center rounded-full border border-[#c48a43]/40 bg-[#f7f2e8] text-[#9a6429]">
+                      <Clock className="h-5 w-5 animate-spin" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9a6429]">Produzindo sua música</p>
-                      <h3 className="font-display text-[1.7rem] leading-none font-semibold text-[#28352d]">Aguarde um momento</h3>
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#9a6429]">Produzindo sua música</p>
+                      <h3 className="font-display text-xl leading-none font-semibold text-[#28352d]">Só mais um pouco</h3>
                     </div>
                   </div>
 
-                  <div className="mt-4 rounded-[20px] border border-[#d4c7b0]/70 bg-[#f7f2e8]/80 p-4 text-sm text-[#55554f]">
+                  <div className="mt-3 rounded-2xl border border-[#d4c7b0]/70 bg-[#f7f2e8]/80 p-3 text-xs text-[#55554f]">
                     <p
                       key={generationMessageIndex}
-                      className="animate-in fade-in-0 slide-in-from-bottom-1 text-base font-medium leading-relaxed text-[#28352d] duration-700"
+                      className="animate-in fade-in-0 slide-in-from-bottom-1 text-sm font-medium leading-relaxed text-[#28352d] duration-700"
                     >
                       {musicGenerationMessages[generationMessageIndex].text}
                     </p>
-                    <p className="mt-3 text-[#666055]">
-                      Estamos cuidando dos últimos detalhes para entregar algo especial.
-                    </p>
-                    <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/5">
+                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/5">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-[#ff5d73] via-[#d946ef] to-[#8b5cf6] transition-all duration-700 ease-out"
                         style={{ width: `${((generationMessageIndex + 1) / musicGenerationMessages.length) * 100}%` }}
@@ -1275,7 +1269,7 @@ function Timeline({
         })}
       </ol>
 
-      <p className="mt-8 text-center text-xs text-muted-foreground">
+      <p className="mt-4 text-center text-[10px] text-muted-foreground">
         Código: <span className="font-mono">{order.id}</span>
       </p>
 
