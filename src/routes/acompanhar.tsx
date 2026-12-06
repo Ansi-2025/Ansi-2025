@@ -857,7 +857,6 @@ function Timeline({
   const shouldShowDuration = Boolean(order.duracao_segundos && order.duracao_segundos !== 45 && order.duracao_segundos > 0);
   const paymentReceived = order.status === "pago" || order.status === "entregue" || order.status === "musica_pronta" ||
     (order.status === "pagamento" && ["paid", "succeeded", "complete"].includes((order.stripe_payment_status ?? "").toLowerCase()));
-  const musicBeingGenerated = order.status === "gerando_musica";
   const primaryPreviewUrl = order.url_previa ?? order.url_musica;
   const secondaryPreviewUrl = order.url_previa_segunda_versao ?? order.url_musica_segunda_versao;
   const previewReady = Boolean(primaryPreviewUrl);
@@ -908,34 +907,6 @@ function Timeline({
             {!order.url_musica && !order.url_musica_segunda_versao && (
               <p className="mt-1 font-medium text-[#795b30]">Finalizando o arquivo para download.</p>
             )}
-          </div>
-        )}
-        {musicBeingGenerated && (
-          <div className="mt-3 rounded-2xl border border-[#d4af69]/20 bg-[#171b22] p-4 shadow-[0_18px_45px_rgba(0,0,0,0.35)]">
-            <div className="flex items-center gap-3">
-              <div className="relative grid h-11 w-11 place-items-center rounded-full border border-[#d4af69]/40 bg-[#d4af69]/10 text-[#f3d59d]">
-                <Clock className="h-5 w-5 animate-spin" />
-              </div>
-              <div>
-                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#f3d59d]">Produzindo sua música</p>
-                <h3 className="font-display text-xl leading-none font-semibold text-[#f8f5f2]">Só mais um pouco</h3>
-              </div>
-            </div>
-
-            <div className="mt-3 rounded-2xl border border-[#d4af69]/25 bg-[#1f2630] p-3 text-xs text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-              <p
-                key={`generation-message-${generationMessageIndex}`}
-                className="animate-in fade-in-0 slide-in-from-bottom-1 text-sm font-medium leading-relaxed text-[#f8f5f2] duration-700"
-              >
-                {musicGenerationMessages[generationMessageIndex]?.text ?? "Estamos preparando sua música."}
-              </p>
-              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/5">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#ff5d73] via-[#d946ef] to-[#8b5cf6] transition-all duration-700 ease-out"
-                  style={{ width: `${((generationMessageIndex + 1) / musicGenerationMessages.length) * 100}%` }}
-                />
-              </div>
-            </div>
           </div>
         )}
         {previewReady && !paymentReceived && primaryPreviewUrl && (
