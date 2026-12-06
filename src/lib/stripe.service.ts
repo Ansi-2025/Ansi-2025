@@ -192,7 +192,7 @@ export async function criarCheckoutStripe(pedidoId: string, secondVersion = fals
       `Cliente: ${updatedPedido.nome_cliente}`,
       `Valor: R$ ${totalValue.toFixed(2).replace(".", ",")}`,
       `Método: Stripe`,
-      "Importante: o cliente precisa pagar e enviar o comprovante pelo WhatsApp, mencioando o código do pedido para facilitar a identificação do pedido.",
+      "Aguardando confirmação do pagamento pelo Stripe.",
     ].join("\n"),
   );
 
@@ -302,7 +302,7 @@ export async function criarPaymentIntentStripe(pedidoId: string, secondVersion =
       `Cliente: ${updatedPedido.nome_cliente}`,
       `Valor: R$ ${totalValue.toFixed(2).replace(".", ",")}`,
       `Método: Stripe`,
-      "Importante: o cliente precisa pagar e enviar o comprovante pelo WhatsApp, mencioando o código do pedido para facilitar a identificação do pedido.",
+      "Aguardando confirmação do pagamento pelo Stripe.",
     ].join("\n"),
   );
 

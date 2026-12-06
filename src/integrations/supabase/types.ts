@@ -201,7 +201,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      find_orders_by_whatsapp: {
+        Args: {
+          p_phone_digits: string
+        }
+        Returns: {
+          id: string
+          status: Database["public"]["Enums"]["pedido_status"]
+          created_at: string
+          status_atualizado_em: string
+        }[]
+      }
     }
     Enums: {
       pedido_status:

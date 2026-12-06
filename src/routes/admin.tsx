@@ -15,8 +15,6 @@ const buildCustomerOrderUrl = (orderId: string, token: string) => {
   return new URL(path, window.location.origin).toString();
 };
 
-const PIX_PAYMENT_CODE = "11287911960";
-
 const buildClientWhatsAppUrl = (order: { id: string; nome_cliente: string; telefone_cliente?: string | null; order_access_token: string }) => {
   const rawPhone = (order.telefone_cliente ?? "").replace(/\D/g, "");
   if (!rawPhone) return null;
@@ -26,9 +24,7 @@ const buildClientWhatsAppUrl = (order: { id: string; nome_cliente: string; telef
   const message = [
     `Olá ${order.nome_cliente}! Seu pedido ${order.id} foi registrado com sucesso.`,
     `Código do pedido: ${order.id}`,
-    `Para confirmar, faça o PIX para o CPF ${PIX_PAYMENT_CODE}.`,
-    "Depois envie o comprovante pelo WhatsApp e mencione o código do pedido para que a gente identifique rapidamente.",
-    `Se preferir, você pode acompanhar o status no link: ${orderUrl}`,
+    `Acompanhe seu pedido e as opções disponíveis no link: ${orderUrl}`,
   ].join("\n");
 
   return `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(message)}`;
@@ -363,7 +359,7 @@ function AdminPage() {
                         </div>
                       </td>
                       <td className="px-5 py-4 text-muted-foreground">
-                        <div>{order.stripe_payment_status || "Pix / manual"}</div>
+                        <div>{order.stripe_payment_status || "Não informado / manual"}</div>
                         <div className="mt-1 text-xs">{order.created_at ? new Date(order.created_at).toLocaleDateString("pt-BR") : "—"}</div>
                       </td>
                       <td className="px-5 py-4">

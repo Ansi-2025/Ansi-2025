@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AcompanharRouteImport } from './routes/acompanhar'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as KidsRouteImport } from './routes/kids'
+import { Route as PedirmusicaRouteImport } from './routes/pedirmusica'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
@@ -37,6 +38,11 @@ const KidsRoute = KidsRouteImport.update({
   path: '/kids',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PedirmusicaRoute = PedirmusicaRouteImport.update({
+  id: '/pedirmusica',
+  path: '/pedirmusica',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/acompanhar': typeof AcompanharRoute
   '/admin': typeof AdminRoute
   '/kids': typeof KidsRoute
+  '/pedirmusica': typeof PedirmusicaRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/support': typeof SupportRoute
   '/terms-of-service': typeof TermsOfServiceRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/acompanhar': typeof AcompanharRoute
   '/admin': typeof AdminRoute
   '/kids': typeof KidsRoute
+  '/pedirmusica': typeof PedirmusicaRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/support': typeof SupportRoute
   '/terms-of-service': typeof TermsOfServiceRoute
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/acompanhar': typeof AcompanharRoute
   '/admin': typeof AdminRoute
   '/kids': typeof KidsRoute
+  '/pedirmusica': typeof PedirmusicaRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/support': typeof SupportRoute
   '/terms-of-service': typeof TermsOfServiceRoute
@@ -88,6 +97,7 @@ export interface FileRouteTypes {
     | '/acompanhar'
     | '/admin'
     | '/kids'
+    | '/pedirmusica'
     | '/privacy-policy'
     | '/support'
     | '/terms-of-service'
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/acompanhar'
     | '/admin'
     | '/kids'
+    | '/pedirmusica'
     | '/privacy-policy'
     | '/support'
     | '/terms-of-service'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/acompanhar'
     | '/admin'
     | '/kids'
+    | '/pedirmusica'
     | '/privacy-policy'
     | '/support'
     | '/terms-of-service'
@@ -116,6 +128,7 @@ export interface RootRouteChildren {
   AcompanharRoute: typeof AcompanharRoute
   AdminRoute: typeof AdminRoute
   KidsRoute: typeof KidsRoute
+  PedirmusicaRoute: typeof PedirmusicaRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   SupportRoute: typeof SupportRoute
   TermsOfServiceRoute: typeof TermsOfServiceRoute
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KidsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pedirmusica': {
+      id: '/pedirmusica'
+      path: '/pedirmusica'
+      fullPath: '/pedirmusica'
+      preLoaderRoute: typeof PedirmusicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy-policy': {
       id: '/privacy-policy'
       path: '/privacy-policy'
@@ -180,6 +200,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcompanharRoute: AcompanharRoute,
   AdminRoute: AdminRoute,
   KidsRoute: KidsRoute,
+  PedirmusicaRoute: PedirmusicaRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   SupportRoute: SupportRoute,
   TermsOfServiceRoute: TermsOfServiceRoute,

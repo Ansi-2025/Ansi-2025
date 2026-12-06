@@ -28,6 +28,9 @@ No Supabase:
 3. Execute
 ```
 
+> Para habilitar a consulta de pedidos pelo WhatsApp na página `/pedirmusica`, execute
+> também `supabase/migrations/20261206000000_find_orders_by_whatsapp.sql` no SQL Editor.
+
 ### 4️⃣ Teste
 ```bash
 npm run dev
@@ -95,12 +98,13 @@ FLATKEY_MODEL=gpt-6-luna
 > mais utilizada. Para pedidos com pagamento já iniciado, o valor anterior é consultado
 > no Stripe e mantido, inclusive ao alterar a seleção da segunda versão.
 >
-> Para o botão **Ver Exemplos**, configure `VITE_EXAMPLE_MUSIC_1`,
-> `VITE_EXAMPLE_MUSIC_2` e `VITE_EXAMPLE_MUSIC_3` com os links dos três áudios
-> no `.env.local` e nas variáveis do ambiente de produção. Variáveis `VITE_` e
-> links assinados ficam visíveis aos visitantes; use apenas links destinados ao
-> acesso público e substitua-os quando expirarem. Após alterar as variáveis,
-> gere e publique um novo build.
+> Os botões **Ver Exemplos** (página inicial) e **Ouvir Exemplos** (`/pedirmusica`)
+> compartilham a lista de áudios. O exemplo **Para meu amor** aparece primeiro; configure
+> `VITE_EXAMPLE_MUSIC_1`, `VITE_EXAMPLE_MUSIC_2` e `VITE_EXAMPLE_MUSIC_3` para os outros
+> três áudios no `.env.local` e nas variáveis do ambiente de produção. Variáveis `VITE_`
+> e links assinados ficam visíveis aos visitantes; use apenas links destinados ao acesso
+> público e substitua-os quando expirarem. Após alterar as variáveis, gere e publique
+> um novo build.
 >
 > As orientações em áudio usam `VITE_GUIDE_WELCOME`, `VITE_GUIDE_START`, `VITE_GUIDE_STORY`,
 > `VITE_GUIDE_BACK`, `VITE_GUIDE_CREATE`, `VITE_GUIDE_OCCASION`,

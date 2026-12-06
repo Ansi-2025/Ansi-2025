@@ -81,5 +81,27 @@ test("assertPublicRequest enforces the order limit for a client", () => {
   for (let i = 0; i < 5; i++) {
     assert.doesNotThrow(() => assertPublicRequest(request, { scope: "order_submission" }));
   }
-  assert.throws(() => assertPublicRequest(request, { scope: "order_submission" }), /muitas requisições/i);
+  assert.throws(
+    () => assertPublicRequest(request, { scope: "order_submission" }),
+    /muitas requisições/i,
+  );
+});
+
+test("assertPublicRequest enforces the order lookup limit for a client", () => {
+  const request = new Request("https://app.example.com/", {
+    method: "POST",
+    headers: {
+      origin: "https://app.example.com",
+      host: "app.example.com",
+      "x-forwarded-for": "192.0.2.12",
+    },
+  });
+
+  for (let i = 0; i < 10; i++) {
+    assert.doesNotThrow(() => assertPublicRequest(request, { scope: "order_lookup" }));
+  }
+  assert.throws(
+    () => assertPublicRequest(request, { scope: "order_lookup" }),
+    /muitas requisições/i,
+  );
 });

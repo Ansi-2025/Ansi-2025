@@ -1,4 +1,4 @@
-export type PublicRequestScope = "landing_cta" | "order_submission";
+export type PublicRequestScope = "landing_cta" | "order_submission" | "order_lookup";
 
 type RateLimitConfig = {
   windowMs: number;
@@ -8,6 +8,7 @@ type RateLimitConfig = {
 const RATE_LIMITS: Record<PublicRequestScope, RateLimitConfig> = {
   landing_cta: { windowMs: 5 * 60 * 1000, maxRequests: 20 },
   order_submission: { windowMs: 10 * 60 * 1000, maxRequests: 5 },
+  order_lookup: { windowMs: 10 * 60 * 1000, maxRequests: 10 },
 };
 
 const RATE_LIMIT_STORE = new Map<string, { count: number; resetAt: number }>();

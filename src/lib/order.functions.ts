@@ -14,6 +14,7 @@ import {
 import { criarCheckoutStripe, criarPaymentIntentStripe, getOrderPriceBase } from "@/lib/stripe.service";
 import { assertPublicRequest } from "@/lib/public-request";
 import { isValidPersonName } from "@/lib/utils";
+import { isValidBrazilianPhone, normalizeBrazilianPhone } from "@/lib/phone";
 import { generateOrderAccessToken, validateOrderAccess } from "@/lib/order-access.server";
 
 const orderIdSchema = z
@@ -24,6 +25,14 @@ const orderIdSchema = z
     "Código do pedido inválido.",
   )
   .transform((value) => value.trim());
+
+const phoneLookupSchema = z
+  .string()
+  .trim()
+  .min(10)
+  .max(30)
+  .transform(normalizeBrazilianPhone)
+  .refine(isValidBrazilianPhone, "Informe um WhatsApp válido com DDD.");
 
 const OrderSchema = z
   .object({
@@ -446,6 +455,26 @@ export const getOrderStatus = createServerFn({ method: "POST" })
       status_atualizado_em: string;
       basePriceCents: number;
     };
+  });
+
+export const getOrdersByPhone = createServerFn({ method: "POST" })
+  .validator((data: unknown) =>
+    z
+      .object({
+        telefone_cliente: phoneLookupSchema,
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const telefoneCliente = phoneLookupSchema.parse(data.telefone_cliente);
+    assertPublicRequest(getRequest(), { scope: "order_lookup" });
+
+    const { data: orders, error } = await supabaseAdmin.rpc("find_orders_by_whatsapp", {
+      p_phone_digits: telefoneCliente,
+    });
+
+    if (error) throw new Error(error.message);
+    return orders ?? [];
   });
 
 export const getOrderStatusHistory = createServerFn({ method: "POST" })

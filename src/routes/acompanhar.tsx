@@ -23,18 +23,8 @@ const buildOrderDownloadWhatsAppLink = (order: Pick<Order, "id" | "nome_cliente"
   return `https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 };
 
-const buildPaymentProofWhatsAppLink = (order: Pick<Order, "id" | "nome_cliente">) => {
-  const message = `Olá! Enviei o comprovante do pagamento da música personalizada. Pedido: ${order.id}. Nome: ${order.nome_cliente}.`;
-  return `https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-};
-
 const buildPaymentSupportWhatsAppLink = (order: Pick<Order, "id" | "nome_cliente">) => {
   const message = `Olá! Meu nome é ${order.nome_cliente}. Meu pedido é ${order.id}. Gostei da minha música e quero continuar com o próximo passo. Pode me orientar sobre a melhor forma de prosseguir?`;
-  return `https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-};
-
-const buildOrderInterestWhatsAppLink = (order: Pick<Order, "id" | "nome_cliente">) => {
-  const message = `Olá! Meu nome é ${order.nome_cliente}. Meu pedido é ${order.id}. Gostei, quero minha música. Pode me orientar sobre o próximo passo?`;
   return `https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 };
 
@@ -420,7 +410,6 @@ function TrackingPage() {
   const [checkoutError, setCheckoutError] = useState("");
   const [paymentError, setPaymentError] = useState("");
   const [paymentIntentClientSecret, setPaymentIntentClientSecret] = useState<string | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'whatsapp'>('card');
   const [checkoutCustomer, setCheckoutCustomer] = useState({ email: "", phone: "", cpf: "11287911960" });
   const [secondVersionSelected, setSecondVersionSelected] = useState(false);
   const [checkoutDialogOpen, setCheckoutDialogOpen] = useState(false);
@@ -718,8 +707,6 @@ function TrackingPage() {
             approvalError={approvalError}
             secondVersionSelected={secondVersionSelected}
             setSecondVersionSelected={setSecondVersionSelected}
-            paymentMethod={paymentMethod}
-            setPaymentMethod={setPaymentMethod}
             handleApproveLyric={handleApproveLyric}
             handleRequestRevision={handleRequestRevision}
             openStripeCheckout={openStripeCheckout}
@@ -748,8 +735,6 @@ function Timeline({
   approvalError,
   secondVersionSelected,
   setSecondVersionSelected,
-  paymentMethod,
-  setPaymentMethod,
   handleApproveLyric,
   handleRequestRevision,
   openStripeCheckout,
@@ -789,8 +774,6 @@ function Timeline({
   setPaymentError: Dispatch<SetStateAction<string>>;
   setPaymentIntentClientSecret: Dispatch<SetStateAction<string | null>>;
   refreshOrder: () => Promise<void>;
-  paymentMethod: "card" | "whatsapp";
-  setPaymentMethod: Dispatch<SetStateAction<"card" | "whatsapp">>;
   selectedStatus: PedidoStatus | null;
   onSelectStatus: Dispatch<SetStateAction<PedidoStatus | null>>;
   historyOpen: boolean;
@@ -1001,7 +984,7 @@ function Timeline({
               </div>
 
               <div className="rounded-[26px] border border-white/10 bg-[#0d1117] p-4 sm:p-5">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4c7dd]">COMO VOCÊ QUER PAGAR?</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4c7dd]">PAGAMENTO</p>
 
                 <div className="mt-4 space-y-3">
                   <button
@@ -1020,20 +1003,6 @@ function Timeline({
                     </div>
                   </button>
 
-                  <a
-                    href={buildOrderInterestWhatsAppLink(order)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="block rounded-[20px] border border-[#27c06a]/60 bg-[#0d2118] p-4 text-left shadow-[0_12px_24px_rgba(39,192,106,0.12)] transition hover:border-[#27c06a] hover:bg-[#122b1f]"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#aef7c5]">💚 PIX</p>
-                        <p className="mt-2 text-lg font-black uppercase text-[#8ef2b0]">QUERO PAGAR COM PIX</p>
-                        <p className="mt-1 text-xs text-[#c8f8d6]">Fale com nosso atendimento para receber as instruções.</p>
-                      </div>
-                    </div>
-                  </a>
                 </div>
               </div>
 
