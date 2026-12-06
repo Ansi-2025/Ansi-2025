@@ -110,7 +110,7 @@
 }
 
 .pedirmusica-interface {
-  transform: scale(0.97);
+  transform: scale(1.02);
 }
 
 @media (max-height: 700px) {
