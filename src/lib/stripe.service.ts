@@ -69,7 +69,7 @@ export async function criarCheckoutStripe(pedidoId: string, secondVersion = fals
   const { data: pedido, error } = await supabaseAdmin
     .from("pedidos")
     .select(
-      "id, nome_cliente, email_cliente, telefone_cliente, genero_musical, descricao, para_quem, ocasiao, status, stripe_checkout_url, stripe_session_id, stripe_payment_intent_id, stripe_payment_status, segunda_versao",
+      "id, nome_cliente, email_cliente, telefone_cliente, genero_musical, descricao, para_quem, ocasiao, status, url_previa, stripe_checkout_url, stripe_session_id, stripe_payment_intent_id, stripe_payment_status, segunda_versao",
     )
     .eq("id", pedidoId)
     .maybeSingle();
@@ -82,7 +82,10 @@ export async function criarCheckoutStripe(pedidoId: string, secondVersion = fals
     throw new Error("Pedido não encontrado.");
   }
 
-  if (!["previa", "pagamento"].includes(pedido.status as string)) {
+  const canCheckout =
+    ["previa", "pagamento"].includes(pedido.status as string) ||
+    (["letra_aprovada", "gerando_musica"].includes(pedido.status as string) && Boolean(pedido.url_previa));
+  if (!canCheckout) {
     throw new Error("O pedido precisa ter a prévia pronta antes de criar o checkout.");
   }
 
