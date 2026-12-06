@@ -101,18 +101,33 @@ export async function criarCheckoutStripe(pedidoId: string, secondVersion = fals
     if (existing.payment_status === "paid") {
       throw new Error("Este checkout já foi pago. Aguarde a confirmação do pagamento.");
     }
-    if (existing.status === "open" && existing.amount_total === totalAmount &&
-        (existing.metadata?.segunda_versao === "true") === secondVersion) {
-      return {
-        checkoutUrl: pedido.stripe_checkout_url,
-        sessionId: pedido.stripe_session_id,
-        status: pedido.status,
-      };
+    if (
+      existing.status === "complete" &&
+      existing.payment_status !== "paid"
+    ) {
+      throw new Error(
+        "Seu pagamento está aguardando confirmação. Aguarde antes de iniciar outro checkout.",
+      );
+    }
+    if (
+      existing.status === "open" &&
+      existing.amount_total === totalAmount &&
+      (existing.metadata?.segunda_versao === "true") === secondVersion
+    ) {
+      if (existing.payment_method_types.includes("pix")) {
+        return {
+          checkoutUrl: pedido.stripe_checkout_url,
+          sessionId: pedido.stripe_session_id,
+          status: pedido.status,
+        };
+      }
+
+      await stripeClient.checkout.sessions.expire(existing.id);
     }
   }
 
   const session = await stripeClient.checkout.sessions.create({
-    payment_method_types: ["card"],
+    payment_method_types: ["card", "pix"],
     mode: "payment",
     line_items: [
       {
@@ -372,9 +387,13 @@ export async function handleStripeWebhook(request: Request) {
     : event.type.startsWith("payment_intent.") && "id" in object && object.id
       ? object.id
       : undefined;
-  const isSuccessfulPayment = event.type === "checkout.session.completed" || event.type === "payment_intent.succeeded";
+  const isSuccessfulPayment =
+    event.type === "checkout.session.completed" ||
+    event.type === "checkout.session.async_payment_succeeded" ||
+    event.type === "payment_intent.succeeded";
   const isFailedOrExpiredPayment =
     event.type === "checkout.session.expired" ||
+    event.type === "checkout.session.async_payment_failed" ||
     event.type === "payment_intent.payment_failed" ||
     ["failed", "canceled", "incomplete", "expired"].includes(paymentStatus);
 
@@ -449,7 +468,12 @@ export async function handleStripeWebhook(request: Request) {
       stripe_payment_intent_id: paymentIntentId ?? pedido.stripe_payment_intent_id,
     } as any;
 
-    if (isSuccessfulPayment && (isStripeMarkedAsPaid(paymentStatus) || event.type === "payment_intent.succeeded")) {
+    if (
+      isSuccessfulPayment &&
+      (isStripeMarkedAsPaid(paymentStatus) ||
+        event.type === "payment_intent.succeeded" ||
+        event.type === "checkout.session.async_payment_succeeded")
+    ) {
       const shouldReleaseSecondVersion = Boolean(
         (metadata?.segunda_versao === undefined ? pedido.segunda_versao : requestedSecondVersion) &&
         pedido.url_previa_segunda_versao,

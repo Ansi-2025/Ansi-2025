@@ -970,9 +970,9 @@ function Timeline({
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/80">💳 CARTÃO</p>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/80">💳 CARTÃO OU PIX</p>
                         <p className="mt-1 text-base font-black uppercase text-white">{checkoutLoading ? "FINALIZANDO..." : `${secondVersionSelected ? "2 VERSÕES" : "SOMENTE HOJE"} POR ${formatPrice(totalCents)}`}</p>
-                        <p className="mt-0.5 text-[11px] text-white/80">Pagamento seguro.</p>
+                        <p className="mt-0.5 text-[11px] text-white/80">Pagamento seguro. No Pix, a liberação ocorre após a confirmação.</p>
                       </div>
                       <span className="rounded-full bg-white/12 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-white">{formatPrice(totalCents)}</span>
                     </div>
