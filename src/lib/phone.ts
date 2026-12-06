@@ -1,8 +1,12 @@
 export function normalizeBrazilianPhone(value: string) {
   const digits = value.replace(/\D/g, "");
-  return digits.startsWith("55") && (digits.length === 12 || digits.length === 13)
-    ? digits.slice(2)
-    : digits;
+  const withoutCountryCode =
+    digits.startsWith("55") && [12, 13, 14].includes(digits.length) ? digits.slice(2) : digits;
+
+  return withoutCountryCode.startsWith("0") &&
+    (withoutCountryCode.length === 11 || withoutCountryCode.length === 12)
+    ? withoutCountryCode.slice(1)
+    : withoutCountryCode;
 }
 
 export function isValidBrazilianPhone(value: string) {

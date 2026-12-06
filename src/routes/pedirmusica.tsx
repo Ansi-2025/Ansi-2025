@@ -1,10 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, ChevronLeft, ChevronRight, Loader2, Search, Sparkles } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
 import { MusicExamples } from "@/components/music-examples";
 import {
-  getOrderStatus,
   getOrdersByPhone,
   sendOrder,
   STATUS_LABELS,
@@ -161,8 +160,8 @@ export const Route = createFileRoute("/pedirmusica")({
 
 function RequestMusicPage() {
   const send = useServerFn(sendOrder);
-  const fetchOrderStatus = useServerFn(getOrderStatus);
   const fetchOrdersByPhone = useServerFn(getOrdersByPhone);
+  const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
   const [trackingMode, setTrackingMode] = useState(false);
@@ -174,43 +173,14 @@ function RequestMusicPage() {
   const [form, setForm] = useState<OrderFormState>(createInitialForm);
   const [formStartedAt] = useState(() => Date.now());
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [orderId, setOrderId] = useState("");
-  const [orderToken, setOrderToken] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
   const progress = ((step + 1) / STEPS.length) * 100;
   const isExpandedWizardStep = hasStarted && (step === 3 || step === 4);
   const isStyleStep = hasStarted && step === 4;
+  const isFinalWizardStep = hasStarted && step === STEPS.length - 1;
   const inputClassName =
     "w-full rounded-lg border border-[#c7b38f]/60 bg-white/75 px-3 py-2 text-sm text-[#28352d] outline-none transition placeholder:text-[#817b70] focus:border-[#52735c] focus:ring-2 focus:ring-[#52735c]/15";
-
-  const lookupOrderStatus = async (id: string, token: string) => {
-    setTrackingError("");
-    setTrackedOrders([]);
-    setIsLookingUpOrder(true);
-    try {
-      const order = await fetchOrderStatus({ data: { id, token } });
-      setTrackedOrders([
-        {
-          id: order.id,
-          status: order.status,
-          created_at: order.created_at,
-          status_atualizado_em: order.status_atualizado_em,
-          url_previa: order.url_previa,
-          url_previa_segunda_versao: order.url_previa_segunda_versao,
-          url_musica: order.url_musica,
-          url_musica_segunda_versao: order.url_musica_segunda_versao,
-          stripe_checkout_url: order.stripe_checkout_url,
-        },
-      ]);
-    } catch (error) {
-      setTrackingError(
-        error instanceof Error ? error.message : "Não foi possível consultar este pedido.",
-      );
-    } finally {
-      setIsLookingUpOrder(false);
-    }
-  };
 
   const lookupOrdersByPhone = async () => {
     setTrackingError("");
@@ -259,7 +229,7 @@ function RequestMusicPage() {
     }
 
     if (step === 2) {
-      if (form.telefone_cliente.replace(/\D/g, "").length < 10) {
+      if (!isValidBrazilianPhone(form.telefone_cliente)) {
         return "Informe um WhatsApp válido para a entrega da música.";
       }
       if (form.email_cliente && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email_cliente.trim())) {
@@ -298,8 +268,10 @@ function RequestMusicPage() {
     setIsSubmitting(true);
     try {
       const result = await send({ data: { ...form, form_started_at: formStartedAt } });
-      setOrderId(result.id);
-      setOrderToken(result.token);
+      await navigate({
+        to: "/acompanhar",
+        search: { id: result.id, token: result.token },
+      });
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Não foi possível criar o pedido.");
     } finally {
@@ -342,7 +314,7 @@ function RequestMusicPage() {
         className={`pedirmusica-interface absolute z-0 overflow-hidden rounded-[28px] px-[5%] py-1 sm:px-[6%] sm:py-2 md:px-[4%] md:py-2 lg:px-[5%] ${
           isStyleStep
             ? "pedirmusica-style-panel left-[4%] top-[2%] h-[96%] w-[92%] md:left-[14%] md:top-[4%] md:h-[86%] md:w-[72%]"
-            : isExpandedWizardStep
+            : isExpandedWizardStep || isFinalWizardStep
               ? "left-[4%] top-[3%] h-[94%] w-[92%] md:left-[14%] md:top-[4%] md:h-[92%] md:w-[72%]"
               : "left-[5%] top-[28%] h-[66%] w-[90%] md:left-[29.1%] md:top-[33.2%] md:h-[52.4%] md:w-[51.8%]"
         }`}
@@ -356,35 +328,7 @@ function RequestMusicPage() {
                 : "justify-center"
           }`}
         >
-          {orderId && orderToken ? (
-            <section className="rounded-2xl border border-[#b99458]/35 bg-white/75 px-5 py-8 text-center shadow-sm sm:px-8">
-              <CheckCircle2 className="mx-auto h-11 w-11 text-[#52735c]" />
-              <h1 className="mt-4 font-display text-2xl font-bold text-[#28352d]">
-                Pedido recebido!
-              </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#55554f]">
-                Sua história já está a caminho de virar uma música especial. Vamos abrir o
-                acompanhamento do pedido aqui mesmo.
-              </p>
-              <button
-                type="button"
-                onClick={() => void lookupOrderStatus(orderId, orderToken)}
-                disabled={isLookingUpOrder}
-                className="mt-5 rounded-full bg-[#3e6049] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#304c39]"
-              >
-                {isLookingUpOrder ? "Consultando..." : "Acompanhar Pedido"}
-              </button>
-              {trackingError && (
-                <p
-                  role="alert"
-                  className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800"
-                >
-                  {trackingError}
-                </p>
-              )}
-              {trackedOrders[0] && <OrderStatusSummary order={trackedOrders[0]} />}
-            </section>
-          ) : trackingMode ? (
+          {trackingMode ? (
             <section className="rounded-2xl border border-[#d4a25d]/55 bg-white/80 px-5 py-5 shadow-[0_8px_24px_rgba(70,49,26,0.12)] sm:px-8 sm:py-7">
               <p className="text-center text-[9px] font-bold uppercase tracking-[0.18em] text-[#9a6429] sm:text-[10px]">
                 CANÇÃO DE FÉ

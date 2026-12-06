@@ -50,13 +50,22 @@ const OrderSchema = z
       }
       return value;
     }, z.string().email().optional().nullable()),
-    telefone_cliente: z.preprocess((value) => {
-      if (typeof value === "string") {
-        const trimmed = value.trim();
-        return trimmed === "" ? undefined : trimmed;
-      }
-      return value;
-    }, z.string().trim().min(10, "Informe um WhatsApp válido.").max(30)),
+    telefone_cliente: z.preprocess(
+      (value) => {
+        if (typeof value === "string") {
+          const trimmed = value.trim();
+          return trimmed === "" ? undefined : trimmed;
+        }
+        return value;
+      },
+      z
+        .string()
+        .trim()
+        .min(10, "Informe um WhatsApp válido.")
+        .max(30)
+        .transform(normalizeBrazilianPhone)
+        .refine(isValidBrazilianPhone, "Informe um WhatsApp válido."),
+    ),
     cpf_cliente: z.preprocess((value) => {
       if (typeof value === "string") {
         const digits = value.replace(/\D/g, "");
