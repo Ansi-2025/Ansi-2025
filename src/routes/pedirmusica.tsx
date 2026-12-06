@@ -13,7 +13,7 @@ import {
 import { isValidBrazilianPhone } from "@/lib/phone";
 
 const BACKGROUND_IMAGE_URL =
-  "https://vfesffetlwtqqmrgxiis.supabase.co/storage/v1/object/sign/Video/Fundo%20CancaoDeFe.png?token=eyJraWQiOiJiNmJkMDAxYi0xM2VjLTRmOGItYjIxNy01ODNjYTc0MzU5MGQiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJWaWRlby9GdW5kbyBDYW5jYW9EZUZlLnBuZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTY1MjEzMzksImV4cCI6MTgyODA1NzMzOX0.CLdFJubTG5I-Yy0_l6wzNF3q6CbXL6TEMsmFWnLWE_Q";
+  "https://vfesffetlwtqqmrgxiis.supabase.co/storage/v1/object/sign/Video/Fundo%20CancaoDeFe%20(2).png?token=eyJraWQiOiJiNmJkMDAxYi0xM2VjLTRmOGItYjIxNy01ODNjYTc0MzU5MGQiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJWaWRlby9GdW5kbyBDYW5jYW9EZUZlICgyKS5wbmciLCJzY29wZSI6ImRvd25sb2FkIiwiaWF0IjoxNzk2NTUwNjM2LCJleHAiOjE4MjgwODY2MzZ9.rHbiTlQjoeYEDQSdP52662dLgjCfpSdUgNBwuw1K3Dg";
 
 const MUSIC_STYLES = ["Romântica", "Acústica", "Pop", "Sertanejo", "Forró", "Infantil", "Outro"];
 
@@ -120,7 +120,7 @@ const STEPS = [
   },
   {
     title: "Qual estilo combina com essa história?",
-    description: "Escolha o estilo musical, uma combinação e o tipo de voz.",
+    description: "Escolha apenas um estilo ou mixer e selecione o tipo de voz.",
   },
   {
     title: "Que detalhes não podem faltar?",
@@ -136,7 +136,7 @@ function createInitialForm(): OrderFormState {
     para_quem: "",
     nome_receptor: "",
     ocasiao: "",
-    genero_musical: MUSIC_STYLES[0],
+    genero_musical: "",
     outro_genero: "",
     tipo_cantor: "feminino",
     descricao: "",
@@ -179,6 +179,8 @@ function RequestMusicPage() {
   const [errorMessage, setErrorMessage] = useState("");
 
   const progress = ((step + 1) / STEPS.length) * 100;
+  const isExpandedWizardStep = hasStarted && (step === 3 || step === 4);
+  const isStyleStep = hasStarted && step === 4;
   const inputClassName =
     "w-full rounded-lg border border-[#c7b38f]/60 bg-white/75 px-3 py-2 text-sm text-[#28352d] outline-none transition placeholder:text-[#817b70] focus:border-[#52735c] focus:ring-2 focus:ring-[#52735c]/15";
 
@@ -269,8 +271,13 @@ function RequestMusicPage() {
       return "Informe a ocasião para continuar.";
     }
 
-    if (step === 4 && form.genero_musical === "Outro" && !form.outro_genero.trim()) {
-      return "Descreva o estilo musical que você gostaria.";
+    if (step === 4) {
+      if (!form.genero_musical.trim()) {
+        return "Selecione um estilo musical ou mixer para continuar.";
+      }
+      if (form.genero_musical === "Outro" && !form.outro_genero.trim()) {
+        return "Descreva o estilo musical que você gostaria.";
+      }
     }
 
     if (step === 5 && form.descricao.trim().length < 15) {
@@ -323,16 +330,32 @@ function RequestMusicPage() {
   };
 
   return (
-    <main className="relative isolate min-h-svh overflow-hidden bg-[#24170f] text-[#172033]">
+    <main className="relative isolate min-h-svh overflow-hidden bg-[#f4e5d4] text-[#172033]">
       <img
         src={BACKGROUND_IMAGE_URL}
         alt=""
         aria-hidden="true"
         fetchPriority="high"
-        className="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+        className="pedirmusica-background absolute inset-0 -z-10 h-full w-full"
       />
-      <div className="absolute left-[5%] top-[28%] z-0 h-[66%] w-[90%] overflow-hidden rounded-[28px] px-[5%] py-1 sm:px-[6%] sm:py-2 md:left-[29.1%] md:top-[33.2%] md:h-[52.4%] md:w-[51.8%] md:px-[4%] md:py-2 lg:px-[5%]">
-        <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center">
+      <div
+        className={`pedirmusica-interface absolute z-0 overflow-hidden rounded-[28px] px-[5%] py-1 sm:px-[6%] sm:py-2 md:px-[4%] md:py-2 lg:px-[5%] ${
+          isStyleStep
+            ? "pedirmusica-style-panel left-[4%] top-[2%] h-[96%] w-[92%] md:left-[14%] md:top-[4%] md:h-[86%] md:w-[72%]"
+            : isExpandedWizardStep
+              ? "left-[4%] top-[3%] h-[94%] w-[92%] md:left-[14%] md:top-[4%] md:h-[92%] md:w-[72%]"
+              : "left-[5%] top-[28%] h-[66%] w-[90%] md:left-[29.1%] md:top-[33.2%] md:h-[52.4%] md:w-[51.8%]"
+        }`}
+      >
+        <div
+          className={`mx-auto flex min-h-full max-w-2xl flex-col ${
+            isStyleStep
+              ? "pedirmusica-style-content justify-end"
+              : isExpandedWizardStep
+                ? "pedirmusica-occasion-content justify-center"
+                : "justify-center"
+          }`}
+        >
           {orderId && orderToken ? (
             <section className="rounded-2xl border border-[#b99458]/35 bg-white/75 px-5 py-8 text-center shadow-sm sm:px-8">
               <CheckCircle2 className="mx-auto h-11 w-11 text-[#52735c]" />
@@ -489,16 +512,7 @@ function RequestMusicPage() {
             </section>
           ) : (
             <>
-              <header className="text-center">
-                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#9a6429] sm:text-[10px]">
-                  UM PRESENTE FEITO DA SUA HISTÓRIA
-                </p>
-                <h1 className="mt-0.5 font-display text-lg font-bold leading-tight text-[#19253a] sm:text-xl">
-                  Vamos criar sua música
-                </h1>
-              </header>
-
-              <section className="mt-2 rounded-xl border border-[#d4a25d]/45 bg-white/75 p-3 shadow-[0_8px_24px_rgba(70,49,26,0.08)] sm:p-3.5">
+              <section className="mt-2 rounded-xl border border-[#d4a25d]/45 bg-white/95 p-3 shadow-[0_8px_24px_rgba(70,49,26,0.08)] sm:p-3.5">
                 <div className="mb-2">
                   <div className="flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#635b4e] sm:text-xs">
                     <span>
@@ -667,9 +681,14 @@ function RequestMusicPage() {
                                 key={style}
                                 type="button"
                                 aria-pressed={isSelected}
-                                onClick={() =>
-                                  setForm({ ...form, genero_musical: style, outro_genero: "" })
-                                }
+                                onClick={() => {
+                                  setForm({
+                                    ...form,
+                                    genero_musical: isSelected ? "" : style,
+                                    outro_genero: "",
+                                  });
+                                  setErrorMessage("");
+                                }}
                                 className={`rounded-lg border px-2.5 py-1.5 text-left text-[11px] font-semibold transition ${
                                   isSelected
                                     ? "border-[#52735c] bg-[#e8efe7] text-[#304c39]"
@@ -685,26 +704,27 @@ function RequestMusicPage() {
                       {form.genero_musical !== "Outro" && (
                         <label className="block">
                           <span className="mb-1 block text-[11px] font-semibold text-[#4c4a43]">
-                            Mais estilos e mixes (opcional)
+                            Ou escolha outro estilo ou mixer
                           </span>
                           <select
-                            aria-label="Mais estilos e mixes"
+                            aria-label="Outro estilo ou mixer"
                             value={
                               ADDITIONAL_MUSIC_STYLES.includes(form.genero_musical) ||
                               MUSIC_MIXES.includes(form.genero_musical)
                                 ? form.genero_musical
                                 : ""
                             }
-                            onChange={(event) =>
+                            onChange={(event) => {
                               setForm({
                                 ...form,
-                                genero_musical: event.target.value || MUSIC_STYLES[0],
+                                genero_musical: event.target.value,
                                 outro_genero: "",
-                              })
-                            }
+                              });
+                              setErrorMessage("");
+                            }}
                             className={`${inputClassName} py-1.5 text-[11px]`}
                           >
-                            <option value="">Escolha uma opção (opcional)</option>
+                            <option value="">Selecione um estilo ou mixer</option>
                             <optgroup label="Outros estilos musicais">
                               {ADDITIONAL_MUSIC_STYLES.map((style) => (
                                 <option key={style} value={style}>
@@ -730,9 +750,10 @@ function RequestMusicPage() {
                           <input
                             autoFocus
                             value={form.outro_genero}
-                            onChange={(event) =>
-                              setForm({ ...form, outro_genero: event.target.value })
-                            }
+                            onChange={(event) => {
+                              setForm({ ...form, outro_genero: event.target.value });
+                              setErrorMessage("");
+                            }}
                             onKeyDown={handleEnter}
                             className={inputClassName}
                             placeholder="Ex.: MPB, pagode, jazz"

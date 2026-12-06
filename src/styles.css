@@ -104,6 +104,33 @@
   overflow-wrap: break-word;
 }
 
+.pedirmusica-background {
+  object-fit: cover;
+  object-position: center;
+}
+
+.pedirmusica-interface {
+  transform: scale(0.97);
+}
+
+@media (max-height: 700px) {
+  main .pedirmusica-occasion-content {
+    justify-content: flex-end;
+    transform: translateY(2.5rem);
+  }
+
+  main .pedirmusica-style-panel {
+    top: 2%;
+    height: 96%;
+  }
+}
+
+@media (min-height: 701px) and (max-height: 820px) {
+  main .pedirmusica-occasion-content {
+    transform: translateY(3.5rem);
+  }
+}
+
 @supports (text-wrap: balance) {
   .text-balance {
     text-wrap: balance;
