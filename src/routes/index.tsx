@@ -155,9 +155,6 @@ function Header() {
           </span>
         </a>
         <nav className="hidden items-center gap-8 text-sm text-sky-100/85 md:flex">
-          <Link to="/pedirmusica" className="transition-colors hover:text-white">
-            Pedir por áudio
-          </Link>
           <Link to="/kids" className="transition-colors hover:text-white">
             🎈 Kids
           </Link>
@@ -934,12 +931,6 @@ function Hero() {
               icon={<Sparkles className="h-4 w-4" />}
             />
             <MusicExamples />
-            <Link
-              to="/pedirmusica"
-              className="inline-flex items-center gap-2 rounded-full border border-[#f4d9d1] bg-[#35251b]/65 px-8 py-4 text-sm font-semibold text-white transition hover:border-[#ffd7bd] hover:bg-[#35251b]/85"
-            >
-              🎙️ Pedir por áudio
-            </Link>
             <Link
               to="/kids"
               className="inline-flex items-center gap-2 rounded-full border border-[#f4d9d1] bg-white/8 px-8 py-4 text-sm font-semibold text-white transition hover:border-[#ffd7bd] hover:bg-white/12"

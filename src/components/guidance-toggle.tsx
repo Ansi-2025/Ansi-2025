@@ -8,9 +8,10 @@ import {
   subscribeGuidance,
 } from "@/lib/audio-guidance";
 
-export function GuidanceToggle() {
+export function GuidanceToggle({ hideLabel = false }: { hideLabel?: boolean }) {
   const muted = useSyncExternalStore(subscribeGuidance, isGuidanceMuted, () => false);
   const error = useSyncExternalStore(subscribeGuidance, getGuidanceError, () => "");
+  const label = muted ? "Ativar orientações em áudio" : "Silenciar orientações em áudio";
 
   useEffect(() => { initializeGuidance(); }, []);
 
@@ -23,7 +24,7 @@ export function GuidanceToggle() {
         className="inline-flex items-center gap-2 rounded-full border border-current px-3 py-2 text-xs font-semibold"
       >
         {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-        {muted ? "Ativar orientações em áudio" : "Silenciar orientações em áudio"}
+        {hideLabel ? <span className="sr-only">{label}</span> : label}
       </button>
       {error && !muted && <p role="status" className="max-w-xs text-xs">{error}</p>}
     </div>

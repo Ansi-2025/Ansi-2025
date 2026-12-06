@@ -1,18 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, ChevronLeft, ChevronRight, Loader2, Search, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Sparkles } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
 import { MusicExamples } from "@/components/music-examples";
-import {
-  getOrdersByPhone,
-  sendOrder,
-  STATUS_LABELS,
-  type PedidoStatus,
-} from "@/lib/order.functions";
+import { sendOrder } from "@/lib/order.functions";
 import { isValidBrazilianPhone } from "@/lib/phone";
-
-const BACKGROUND_IMAGE_URL =
-  "https://vfesffetlwtqqmrgxiis.supabase.co/storage/v1/object/sign/Video/FundoCancaoDeFe.png?token=eyJraWQiOiJiNmJkMDAxYi0xM2VjLTRmOGItYjIxNy01ODNjYTc0MzU5MGQiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJWaWRlby9GdW5kb0NhbmNhb0RlRmUucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5NjU1MTc3NSwiZXhwIjoxODI4MDg3Nzc1fQ.FV3qvjsCHhPVRFYuFmu1nnDQSbZ1yOxn9d1RAHyd7_8";
+import { BACKGROUND_IMAGE_URL } from "@/lib/branding";
 
 const MUSIC_STYLES = ["Romântica", "Acústica", "Pop", "Sertanejo", "Forró", "Infantil", "Outro"];
 
@@ -88,18 +81,6 @@ type OrderFormState = {
   bot_field: string;
 };
 
-type TrackedOrder = {
-  id: string;
-  status: PedidoStatus;
-  created_at: string;
-  status_atualizado_em: string;
-  url_previa: string | null;
-  url_previa_segunda_versao: string | null;
-  url_musica: string | null;
-  url_musica_segunda_versao: string | null;
-  stripe_checkout_url: string | null;
-};
-
 const STEPS = [
   {
     title: "Para quem você quer criar esta canção?",
@@ -160,16 +141,9 @@ export const Route = createFileRoute("/pedirmusica")({
 
 function RequestMusicPage() {
   const send = useServerFn(sendOrder);
-  const fetchOrdersByPhone = useServerFn(getOrdersByPhone);
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
-  const [trackingMode, setTrackingMode] = useState(false);
-  const [trackingPhone, setTrackingPhone] = useState("");
-  const [trackedOrders, setTrackedOrders] = useState<TrackedOrder[]>([]);
-  const [hasSearchedOrders, setHasSearchedOrders] = useState(false);
-  const [isLookingUpOrder, setIsLookingUpOrder] = useState(false);
-  const [trackingError, setTrackingError] = useState("");
   const [form, setForm] = useState<OrderFormState>(createInitialForm);
   const [formStartedAt] = useState(() => Date.now());
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -181,39 +155,6 @@ function RequestMusicPage() {
   const isFinalWizardStep = hasStarted && step === STEPS.length - 1;
   const inputClassName =
     "w-full rounded-lg border border-[#c7b38f]/60 bg-white/75 px-3 py-2 text-sm text-[#28352d] outline-none transition placeholder:text-[#817b70] focus:border-[#52735c] focus:ring-2 focus:ring-[#52735c]/15";
-
-  const lookupOrdersByPhone = async () => {
-    setTrackingError("");
-    setTrackedOrders([]);
-    setHasSearchedOrders(false);
-    if (!isValidBrazilianPhone(trackingPhone)) {
-      setTrackingError("Informe um WhatsApp válido com DDD.");
-      return;
-    }
-
-    setIsLookingUpOrder(true);
-    try {
-      const orders = await fetchOrdersByPhone({
-        data: { telefone_cliente: trackingPhone },
-      });
-      setTrackedOrders(orders);
-      setHasSearchedOrders(true);
-    } catch (error) {
-      setTrackingError(
-        error instanceof Error ? error.message : "Não foi possível consultar seus pedidos.",
-      );
-    } finally {
-      setIsLookingUpOrder(false);
-    }
-  };
-
-  const returnToWelcome = () => {
-    setTrackingMode(false);
-    setTrackingPhone("");
-    setTrackedOrders([]);
-    setHasSearchedOrders(false);
-    setTrackingError("");
-  };
 
   const validateStep = () => {
     if (form.bot_field.trim()) return "Pedido inválido.";
@@ -328,92 +269,7 @@ function RequestMusicPage() {
                 : "justify-center"
           }`}
         >
-          {trackingMode ? (
-            <section className="rounded-2xl border border-[#d4a25d]/55 bg-white/80 px-5 py-5 shadow-[0_8px_24px_rgba(70,49,26,0.12)] sm:px-8 sm:py-7">
-              <p className="text-center text-[9px] font-bold uppercase tracking-[0.18em] text-[#9a6429] sm:text-[10px]">
-                CANÇÃO DE FÉ
-              </p>
-              <h1 className="mt-2 text-center font-display text-xl font-bold text-[#28352d] sm:text-2xl">
-                Consultar meus pedidos
-              </h1>
-              <p className="mt-2 text-center text-xs leading-relaxed text-[#55554f] sm:text-sm">
-                Informe o mesmo número de WhatsApp usado ao solicitar a música.
-              </p>
-              <label className="mt-4 block">
-                <span className="mb-1 block text-[11px] font-semibold text-[#4c4a43]">
-                  Seu WhatsApp
-                </span>
-                <input
-                  type="tel"
-                  autoComplete="tel"
-                  maxLength={30}
-                  value={trackingPhone}
-                  onChange={(event) => {
-                    setTrackingPhone(event.target.value);
-                    setTrackingError("");
-                    setTrackedOrders([]);
-                    setHasSearchedOrders(false);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") void lookupOrdersByPhone();
-                  }}
-                  className={inputClassName}
-                  placeholder="(41) 99999-9999"
-                />
-              </label>
-              {trackingError && (
-                <p
-                  role="alert"
-                  className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800"
-                >
-                  {trackingError}
-                </p>
-              )}
-              {trackedOrders.length > 0 && (
-                <div className="mt-3">
-                  <p className="mb-2 text-center text-[10px] text-[#666055]" aria-live="polite">
-                    {trackedOrders.length === 1
-                      ? "Encontramos 1 pedido."
-                      : `Encontramos ${trackedOrders.length} pedidos. Deslize para ver todos.`}
-                  </p>
-                  <div className="max-h-[35svh] space-y-2 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
-                    {trackedOrders.map((order) => (
-                      <OrderStatusSummary key={order.id} order={order} />
-                    ))}
-                  </div>
-                </div>
-              )}
-              {hasSearchedOrders && trackedOrders.length === 0 && (
-                <p className="mt-3 rounded-lg bg-[#f7f2e8] px-3 py-2 text-center text-xs text-[#55554f]">
-                  Não encontramos pedidos com esse WhatsApp. Confira o número informado no pedido.
-                </p>
-              )}
-              <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#d4c7b0]/70 pt-3">
-                <button
-                  type="button"
-                  onClick={returnToWelcome}
-                  disabled={isLookingUpOrder}
-                  className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[#c7b38f]/70 bg-white/60 px-3 py-1.5 text-[11px] font-semibold text-[#4c4a43] transition hover:bg-white disabled:opacity-50"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  Voltar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void lookupOrdersByPhone()}
-                  disabled={!trackingPhone.trim() || isLookingUpOrder}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#3e6049] px-4 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-[#304c39] disabled:cursor-wait disabled:opacity-60"
-                >
-                  {isLookingUpOrder ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Search className="h-4 w-4" />
-                  )}
-                  Consultar pedidos
-                </button>
-              </div>
-            </section>
-          ) : !hasStarted ? (
+          {!hasStarted ? (
             <section className="rounded-2xl border border-[#d4a25d]/55 bg-white/80 px-5 py-5 text-center shadow-[0_8px_24px_rgba(70,49,26,0.12)] sm:px-8 sm:py-7">
               <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#9a6429] sm:text-[10px]">
                 UM PRESENTE FEITO DA SUA HISTÓRIA
@@ -445,13 +301,12 @@ function RequestMusicPage() {
               </p>
               <p className="mt-1 text-[10px] text-[#666055]">
                 Já fez seu pedido?{" "}
-                <button
-                  type="button"
-                  onClick={() => setTrackingMode(true)}
+                <Link
+                  to="/acompanhar"
                   className="font-bold text-[#3e6049] underline underline-offset-2 hover:text-[#304c39]"
                 >
-                  Consultar meus pedidos
-                </button>
+                  Acompanhar pedido
+                </Link>
               </p>
             </section>
           ) : (
@@ -869,68 +724,5 @@ function RequestMusicPage() {
         </div>
       </div>
     </main>
-  );
-}
-
-function OrderStatusSummary({ order }: { order: TrackedOrder }) {
-  const [failedAudioUrls, setFailedAudioUrls] = useState<string[]>([]);
-  const audioLinks = [
-    { label: "Ouvir prévia", url: order.url_previa },
-    { label: "Ouvir segunda prévia", url: order.url_previa_segunda_versao },
-    { label: "Ouvir música completa", url: order.url_musica },
-    { label: "Ouvir segunda música", url: order.url_musica_segunda_versao },
-  ].filter((audio): audio is { label: string; url: string } => Boolean(audio.url));
-
-  return (
-    <div className="rounded-xl border border-[#52735c]/25 bg-[#e8efe7]/80 p-3 text-left">
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-[#4c4a43]">
-        Pedido #{order.id.slice(0, 8).toUpperCase()}
-      </p>
-      <p className="mt-1 flex items-center gap-2 text-sm font-bold text-[#304c39]">
-        <CheckCircle2 className="h-4 w-4 shrink-0" />
-        {STATUS_LABELS[order.status]}
-      </p>
-      <p className="mt-1 text-[10px] text-[#666055]">
-        Criado em {new Date(order.created_at).toLocaleDateString("pt-BR")} · Atualizado em{" "}
-        {new Date(order.status_atualizado_em).toLocaleString("pt-BR")}
-      </p>
-      {audioLinks.map((audio) => (
-        <div key={audio.label} className="mt-2">
-          <p className="mb-1 text-[10px] font-semibold text-[#4c4a43]">{audio.label}</p>
-          <audio
-            aria-label={audio.label}
-            controls
-            preload="none"
-            src={audio.url}
-            className="w-full"
-            onError={() =>
-              setFailedAudioUrls((current) =>
-                current.includes(audio.url) ? current : [...current, audio.url],
-              )
-            }
-          />
-          {failedAudioUrls.includes(audio.url) && (
-            <p role="alert" className="mt-1 text-[10px] text-red-700">
-              Não foi possível carregar este áudio. Tente novamente ou entre em contato conosco.
-            </p>
-          )}
-        </div>
-      ))}
-      {audioLinks.length === 0 && ["musica_pronta", "entregue"].includes(order.status) && (
-        <p role="status" className="mt-2 text-[10px] text-[#795b30]">
-          Este pedido ainda não tem um áudio disponível para reprodução.
-        </p>
-      )}
-      {order.status === "pagamento" && order.stripe_checkout_url && (
-        <a
-          href={order.stripe_checkout_url}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-2 inline-flex rounded-full bg-[#3e6049] px-3 py-1.5 text-[10px] font-bold text-white transition hover:bg-[#304c39]"
-        >
-          Continuar para pagamento
-        </a>
-      )}
-    </div>
   );
 }

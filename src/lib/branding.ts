@@ -1,0 +1,2 @@
+export const BACKGROUND_IMAGE_URL =
+  "https://vfesffetlwtqqmrgxiis.supabase.co/storage/v1/object/sign/Video/FundoCancaoDeFe.png?token=eyJraWQiOiJiNmJkMDAxYi0xM2VjLTRmOGItYjIxNy01ODNjYTc0MzU5MGQiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJWaWRlby9GdW5kb0NhbmNhb0RlRmUucG5nIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5NjU1MTc3NSwiZXhwIjoxODI4MDg3Nzc1fQ.FV3qvjsCHhPVRFYuFmu1nnDQSbZ1yOxn9d1RAHyd7_8";
